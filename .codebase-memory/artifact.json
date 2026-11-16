@@ -1,0 +1,11 @@
+{
+    "schema_version": 2,
+    "commit": "b8a3687eabbb0797014ec23c07dbc9d4b275d603",
+    "indexed_at": "2026-11-16T11:22:31Z",
+    "project": "D-code-wtpy",
+    "nodes": 26680,
+    "edges": 40772,
+    "original_size": 72417280,
+    "compressed_size": 3623858,
+    "compression_level": 9
+}

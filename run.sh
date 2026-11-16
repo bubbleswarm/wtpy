@@ -1,0 +1,1 @@
+python ./demos/test_monitor/testMonSvr.py

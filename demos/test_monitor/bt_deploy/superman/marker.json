@@ -1,0 +1,22 @@
+{
+    "strategies": {
+        "f77859245be1b3078795acd04f6faf03": {
+            "id": "f77859245be1b3078795acd04f6faf03",
+            "name": "test",
+            "perform": {
+                "days": 0,
+                "total_return": 0,
+                "annual_return": 0,
+                "win_rate": 0,
+                "max_falldown": 0,
+                "max_profratio": 0,
+                "std": 0,
+                "down_std": 0,
+                "sharpe_ratio": 0,
+                "sortino_ratio": 0,
+                "calmar_ratio": 0
+            }
+        }
+    },
+    "backtests": {}
+}
