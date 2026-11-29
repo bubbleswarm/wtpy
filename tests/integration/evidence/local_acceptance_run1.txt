@@ -1,0 +1,21 @@
+
+== Python 3.14 acceptance matrix ==
+abi                    ok    130 passed in 1.83s
+analytics              ok    24 passed in 2.06s
+datahelper             ok    109 passed, 1 skipped, 7 xfailed in 1.92s
+integration            ok    84 passed, 1 skipped in 2.69s
+monitor                ok    10 passed in 33.04s
+monitor_auth           ok    65 passed in 1.94s
+optimizer_cta          ok    32 passed in 31.86s
+optimizer_ga_hft       ok    36 passed in 70.83s (0:01:10)
+optimizer_ga_hft_review ok    36 passed in 71.41s (0:01:11)
+docker_runtime         ok    131 passed, 5 skipped in 1.13s
+optimizer_cta_review   ok    34 passed in 39.60s
+native-static-assert   ok    g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+interpreter: 3.14.6
+platform:    CPython AMD64
+note: pytest skips are reported above and allowed; the native static_assert gate is the
+      only step that may not pass by skipping (exit 3 = BLOCKED = failure).
+all required suites green and the ABI is compiler-verified
+EXIT=0
+ELAPSED_S=293

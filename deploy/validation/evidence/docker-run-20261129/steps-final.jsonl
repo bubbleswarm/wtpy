@@ -1,0 +1,91 @@
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01a","status":"pass","detail":"env report written: /home/ubuntu/wt-validation/run-20261129t1050z/report/env-report.json"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01b","status":"pass","detail":"python3=Python 3.12.3 python3.14=absent"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01c","status":"pass","detail":"docker daemon reachable: 29.10.0"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01d-18099","status":"pass","detail":"port 18099 free"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01d-18098","status":"pass","detail":"port 18098 free"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01e","status":"pass","detail":"production port 8099 in use (will not be touched)"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01f","status":"pass","detail":"reusing existing source tree (VAL_ALLOW_EXISTING_SRC=1): /home/ubuntu/wt-validation/docker-fix-20261129t1050z/tree"}
+{"ts":"2026-11-29T11:35:56Z","run":"20261129t1050z","case":"VAL-01g","status":"pass","detail":"existing C++ build dir ~/wt-linux-verify detected (not reused)"}
+{"ts":"2026-11-29T11:36:06Z","run":"20261129t1050z","case":"VAL-01h","status":"pass","detail":"pypi reachable (200)"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-01i","status":"pass","detail":"base image digest+version verified: {\"ref\": \"python:3.14-slim-bookworm\", \"expected_digest\": \"sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d\", \"proxy\": \"http://127.0.0.1:10810\", \"repo\": \"library/python\", \"tag\": \"3.14-slim-bookworm\", \"media_type\": \"application/vnd.oci.image.index.v1+json\", \"computed_digest\": \"sh"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-03a","status":"pass","detail":"isolated dirs ready: /home/ubuntu/wt-validation/{src,run}-20261129t1050z"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-03b","status":"pass","detail":"source dir present: /home/ubuntu/wt-validation/docker-fix-20261129t1050z/tree"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-03c","status":"pass","detail":"compose config rendered: /home/ubuntu/wt-validation/run-20261129t1050z/report/compose.config.json"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-03d","status":"pass","detail":"isolation assertions on rendered config passed"}
+{"ts":"2026-11-29T11:36:23Z","run":"20261129t1050z","case":"VAL-07b","status":"pass","detail":"compose up -d monitor (wtpy-val-20261129t1050z)"}
+{"ts":"2026-11-29T11:36:27Z","run":"20261129t1050z","case":"VAL-07c","status":"pass","detail":"/hasbt HTTP 200 + JSON: {\"result\":-1,\"message\":\"\u4e0d\u652f\u6301\u5728\u7ebf\u56de\u6d4b\"}"}
+{"ts":"2026-11-29T11:36:27Z","run":"20261129t1050z","case":"VAL-07d","status":"pass","detail":"hasbt payload carries result field (documented semantics)"}
+{"ts":"2026-11-29T11:36:27Z","run":"20261129t1050z","case":"VAL-07e/console/index.html","status":"pass","detail":"/console/index.html -> 200"}
+{"ts":"2026-11-29T11:36:27Z","run":"20261129t1050z","case":"VAL-07e/mobile/index.html","status":"pass","detail":"/mobile/index.html -> 200"}
+{"ts":"2026-11-29T11:36:27Z","run":"20261129t1050z","case":"VAL-07e/favicon.ico","status":"pass","detail":"/favicon.ico -> 200"}
+{"ts":"2026-11-29T11:36:30Z","run":"20261129t1050z","case":"VAL-07g","status":"pass","detail":"container healthcheck: healthy (polled)"}
+{"ts":"2026-11-29T11:36:31Z","run":"20261129t1050z","case":"VAL-08","status":"pass","detail":"real websocket: \"pong\"}, {\"type\": \"heartbeat\", \"message\": \"pong\"}, {\"type\": \"heartbeat\", \"message\": \"pong\"}]}, {\"case\": \"close_one_client\", \"ok\": true}, {\"case\": \"survivors_after_disconnect\", \"ok\": true, \"got\": {\"type\": \"heartbeat\", \"message\": \"pong\"}}, {\"case\": \"primary_after_disconnect\", \"ok\": true, \"got\": {\"type\": \"heartbeat\", \"message\": \"pong\"}}, {\"case\": \"clean_close\", \"ok\": true}], \"failed\": [], \"ok\": true}"}
+{"ts":"2026-11-29T11:36:31Z","run":"20261129t1050z","case":"VAL-12a","status":"pass","detail":"monitor log: no Traceback"}
+{"ts":"2026-11-29T11:36:31Z","run":"20261129t1050z","case":"VAL-07h","status":"pass","detail":"production port 8099 unchanged"}
+{"ts":"2026-11-29T11:36:31Z","run":"20261129t1050z","case":"VAL-17b","status":"pass","detail":"test keys are explicit and non-production: 16B=16 15B=15 32B=32"}
+{"ts":"2026-11-29T11:36:32Z","run":"20261129t1050z","case":"VAL-17c","status":"pass","detail":"test user seeded (test-only volume): {\"db\": \"/state/data.db\", \"login\": \"valprobe\", \"role\": \"superman\", \"db_exists\": true, \"row\": [\"valprobe\", \"superman\"], \"ok\": true}"}
+{"ts":"2026-11-29T11:36:33Z","run":"20261129t1050z","case":"VAL-17d","status":"pass","detail":"monitor started with 16-byte test token (WTPY_MONITOR_TOKEN exported)"}
+{"ts":"2026-11-29T11:36:36Z","run":"20261129t1050z","case":"VAL-17e","status":"pass","detail":"/hasbt 200 while token auth enabled"}
+{"ts":"2026-11-29T11:36:36Z","run":"20261129t1050z","case":"VAL-17f","status":"pass","detail":"auth chain ok (login issues token; token accepted; tampered rejected; no key echo)"}
+{"ts":"2026-11-29T11:36:37Z","run":"20261129t1050z","case":"VAL-17g","status":"pass","detail":"legal token not present in monitor logs"}
+{"ts":"2026-11-29T11:36:37Z","run":"20261129t1050z","case":"VAL-17h","status":"pass","detail":"token-enabled run has no Traceback"}
+{"ts":"2026-11-29T11:37:19Z","run":"20261129t1050z","case":"VAL-17i","status":"pass","detail":"illegal 15-byte token rejected (state=restarting exit=1)"}
+{"ts":"2026-11-29T11:37:19Z","run":"20261129t1050z","case":"VAL-17j","status":"pass","detail":"illegal token value not present in logs"}
+{"ts":"2026-11-29T11:37:19Z","run":"20261129t1050z","case":"VAL-17k","status":"pass","detail":"log explains allowed key lengths (16/24/32 bytes)"}
+{"ts":"2026-11-29T11:37:22Z","run":"20261129t1050z","case":"VAL-17l","status":"pass","detail":"32-byte token accepted (AES-256 branch)"}
+{"ts":"2026-11-29T11:37:26Z","run":"20261129t1050z","case":"VAL-17m","status":"pass","detail":"baseline restored (token disabled, /hasbt 200)"}
+{"ts":"2026-11-29T11:37:26Z","run":"20261129t1050z","case":"VAL-11a","status":"pass","detail":"no trading/executer/parser channel has active: true"}
+{"ts":"2026-11-29T11:37:28Z","run":"20261129t1050z","case":"VAL-10d","status":"pass","detail":"val-sim service executed (bt-sim-data volume created)"}
+{"ts":"2026-11-29T11:37:28Z","run":"20261129t1050z","case":"VAL-09b","status":"pass","detail":"datakit started"}
+{"ts":"2026-11-29T11:37:38Z","run":"20261129t1050z","case":"VAL-11b","status":"pass","detail":"datakit NetworkMode=none (no route to any counter)"}
+{"ts":"2026-11-29T11:37:38Z","run":"20261129t1050z","case":"VAL-09c","status":"pass","detail":"exchange.membin present in runtime-data volume"}
+{"ts":"2026-11-29T11:37:38Z","run":"20261129t1050z","case":"VAL-09d","status":"pass","detail":"cta started"}
+{"ts":"2026-11-29T11:37:59Z","run":"20261129t1050z","case":"VAL-09e-datakit","status":"pass","detail":"datakit state=running"}
+{"ts":"2026-11-29T11:37:59Z","run":"20261129t1050z","case":"VAL-09e-cta","status":"pass","detail":"cta state=running"}
+{"ts":"2026-11-29T11:37:59Z","run":"20261129t1050z","case":"VAL-11c","status":"pass","detail":"cta NetworkMode=none"}
+{"ts":"2026-11-29T11:38:00Z","run":"20261129t1050z","case":"VAL-10a","status":"pass","detail":"fixed-data CTA sim run A ok"}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-10b","status":"pass","detail":"fixed-data CTA sim run B ok"}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-10c","status":"pass","detail":"deterministic across runs: \"trades_sha256\": \"fe6cdb7e99b7ffdd25e03e0b90893a84283cbaeca14868f11b9537d98b0301ed\""}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-11d","status":"pass","detail":"sim container has no outbound network (egress blocked)"}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-12b-datakit","status":"pass","detail":"datakit log: no Traceback"}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-12b-cta","status":"pass","detail":"cta log: no Traceback"}
+{"ts":"2026-11-29T11:38:01Z","run":"20261129t1050z","case":"VAL-11e","status":"pass","detail":"no counter/trader interaction markers in trading logs"}
+{"ts":"2026-11-29T11:38:02Z","run":"20261129t1050z","case":"VAL-16d-monitor-data","status":"pass","detail":"wtpy-val-20261129t1050z_monitor-data: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:02Z","run":"20261129t1050z","case":"VAL-16d-monitor-deploy","status":"pass","detail":"wtpy-val-20261129t1050z_monitor-deploy: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:03Z","run":"20261129t1050z","case":"VAL-16d-datakit-data","status":"pass","detail":"wtpy-val-20261129t1050z_datakit-data: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:03Z","run":"20261129t1050z","case":"VAL-16d-cta-data","status":"pass","detail":"wtpy-val-20261129t1050z_cta-data: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:04Z","run":"20261129t1050z","case":"VAL-16d-runtime-data","status":"pass","detail":"wtpy-val-20261129t1050z_runtime-data: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:04Z","run":"20261129t1050z","case":"VAL-16d-market-data","status":"pass","detail":"wtpy-val-20261129t1050z_market-data: {\"root\": \"/mnt\", \"expect_uid\": 10001, \"problems\": [], \"root_uid\": 10001, \"root_gid\": 10001, \"euid\": 10001, \"keep_exists\": true, \"keep_uid\": 10001, \"write_ok\": true, \"ok\": true}"}
+{"ts":"2026-11-29T11:38:04Z","run":"20261129t1050z","case":"VAL-16g-bt-sim-data","status":"pass","detail":"validation-only volume wtpy-val-20261129t1050z_bt-sim-data root=0:0 (not a product gate)"}
+{"ts":"2026-11-29T11:38:04Z","run":"20261129t1050z","case":"VAL-16f","status":"pass","detail":"no unexpected volumes under wtpy-val-20261129t1050z_ prefix"}
+{"ts":"2026-11-29T11:38:05Z","run":"20261129t1050z","case":"VAL-13b","status":"pass","detail":"stopped cta+datakit within 1s"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-13c","status":"pass","detail":"stopped monitor within 1s"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-13d","status":"pass","detail":"no running container in project wtpy-val-20261129t1050z (polled)"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-13e","status":"pass","detail":"no container was SIGKILLed (no Exit 137)"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-13f","status":"pass","detail":"no leftover wtpy processes outside containers"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-13g","status":"pass","detail":"7 isolated volumes retained"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-14b","status":"pass","detail":"7 volumes to back up: wtpy-val-20261129t1050z_bt-sim-data wtpy-val-20261129t1050z_cta-data wtpy-val-20261129t1050z_datakit-data wtpy-val-20261129t1050z_market-data wtpy-val-20261129t1050z_monitor-data wtpy-val-20261129t1050z_monitor-deploy wtpy-val-20261129t1050z_runtime-data"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_bt-sim-data","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_bt-sim-data.tar.gz"}
+{"ts":"2026-11-29T11:38:06Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_bt-sim-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:07Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_cta-data","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_cta-data.tar.gz"}
+{"ts":"2026-11-29T11:38:07Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_cta-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:08Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_datakit-data","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_datakit-data.tar.gz"}
+{"ts":"2026-11-29T11:38:08Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_datakit-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:08Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_market-data","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_market-data.tar.gz"}
+{"ts":"2026-11-29T11:38:08Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_market-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:09Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_monitor-data","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_monitor-data.tar.gz"}
+{"ts":"2026-11-29T11:38:09Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_monitor-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:10Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_monitor-deploy","status":"pass","detail":"backup 4.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_monitor-deploy.tar.gz"}
+{"ts":"2026-11-29T11:38:10Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_monitor-deploy","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:10Z","run":"20261129t1050z","case":"VAL-14d-wtpy-val-20261129t1050z_runtime-data","status":"pass","detail":"backup 8.0K -> /home/ubuntu/wt-validation/run-20261129t1050z/backups/wtpy-val-20261129t1050z_runtime-data.tar.gz"}
+{"ts":"2026-11-29T11:38:10Z","run":"20261129t1050z","case":"VAL-14f-wtpy-val-20261129t1050z_runtime-data","status":"pass","detail":"archive readable"}
+{"ts":"2026-11-29T11:38:11Z","run":"20261129t1050z","case":"VAL-14h","status":"pass","detail":"restored wtpy-val-20261129t1050z_bt-sim-data into wtpy-val-20261129t1050z-restoretest"}
+{"ts":"2026-11-29T11:38:12Z","run":"20261129t1050z","case":"VAL-14j","status":"pass","detail":"restored tree sha256 matches (e3b0c44298fc1c14\u2026)"}
+{"ts":"2026-11-29T11:38:12Z","run":"20261129t1050z","case":"VAL-14l","status":"pass","detail":"temp volume wtpy-val-20261129t1050z-restoretest removed"}
+{"ts":"2026-11-29T11:38:12Z","run":"20261129t1050z","case":"VAL-14m","status":"pass","detail":"manifest: /home/ubuntu/wt-validation/run-20261129t1050z/backups/MANIFEST.txt"}
+{"ts":"2026-11-29T11:38:12Z","run":"20261129t1050z","case":"VAL-15b","status":"pass","detail":"baseline image: wtpy:prod-snapshot-20261129t1050z (snapshot of pre-deploy image)"}
+{"ts":"2026-11-29T11:38:15Z","run":"20261129t1050z","case":"VAL-15c","status":"pass","detail":"new image healthy before rollback"}
+{"ts":"2026-11-29T11:38:16Z","run":"20261129t1050z","case":"VAL-15d","status":"pass","detail":"compose switched monitor to wtpy:prod-snapshot-20261129t1050z"}
+{"ts":"2026-11-29T11:38:19Z","run":"20261129t1050z","case":"VAL-15e","status":"pass","detail":"rollback verified: running image == baseline digest"}
+{"ts":"2026-11-29T11:38:20Z","run":"20261129t1050z","case":"VAL-15f","status":"pass","detail":"restored forward to wtpy:0.9.9.3-py314-val-20261129t1050z"}
+{"ts":"2026-11-29T11:38:23Z","run":"20261129t1050z","case":"VAL-15g","status":"pass","detail":"new image healthy again"}

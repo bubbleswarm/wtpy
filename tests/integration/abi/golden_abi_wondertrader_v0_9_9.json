@@ -1,0 +1,544 @@
+{
+  "schema": 1,
+  "description": "Authoritative byte layout of the WonderTrader C structures that wtpy mirrors through ctypes/NumPy. Derived from the header at the tag the bundled native libraries report, not from the Python code under test.",
+  "provenance": {
+    "project": "WonderTrader",
+    "tag": "v0.9.9",
+    "commit": "bac153c64fa6cf8c7f5d13d8a439ccf98f403274",
+    "headers": {
+      "structures": "src/Includes/WTSStruct.h",
+      "types": "src/Includes/WTSTypes.h",
+      "macros": "src/Includes/WTSMarcos.h"
+    },
+    "packing": "#pragma pack(push, 8) ... #pragma pack(pop) around the structured records",
+    "max_exchange_length": 16,
+    "max_instrument_length": 32,
+    "abi": "LP64, little-endian, 8-byte alignment (SysV x86-64)",
+    "native_build": {
+      "directory": "wtpy/wrapper/linux",
+      "format": "ELF64 little-endian, e_machine=62 (EM_X86_64)",
+      "version_marker": "WT_v0.9.9"
+    },
+    "note": "The bundled .so files embed the marker WT_v0.9.9; WTSStruct.h/PorterDefs.h/DataDefine.h are byte-identical between tag v0.9.9 and the current local checkout, so the reference header and the shipped binaries describe the same structures. Re-derive this file if either side changes."
+  },
+  "structs": {
+    "WTSTickStruct": {
+      "size": 512,
+      "fields": [
+        {
+          "name": "exchg",
+          "kind": "char_array",
+          "count": 16,
+          "offset": 0
+        },
+        {
+          "name": "code",
+          "kind": "char_array",
+          "count": 32,
+          "offset": 16
+        },
+        {
+          "name": "price",
+          "kind": "f8",
+          "offset": 48
+        },
+        {
+          "name": "open",
+          "kind": "f8",
+          "offset": 56
+        },
+        {
+          "name": "high",
+          "kind": "f8",
+          "offset": 64
+        },
+        {
+          "name": "low",
+          "kind": "f8",
+          "offset": 72
+        },
+        {
+          "name": "settle_price",
+          "kind": "f8",
+          "offset": 80
+        },
+        {
+          "name": "upper_limit",
+          "kind": "f8",
+          "offset": 88
+        },
+        {
+          "name": "lower_limit",
+          "kind": "f8",
+          "offset": 96
+        },
+        {
+          "name": "total_volume",
+          "kind": "f8",
+          "offset": 104
+        },
+        {
+          "name": "volume",
+          "kind": "f8",
+          "offset": 112
+        },
+        {
+          "name": "total_turnover",
+          "kind": "f8",
+          "offset": 120
+        },
+        {
+          "name": "turn_over",
+          "kind": "f8",
+          "offset": 128
+        },
+        {
+          "name": "open_interest",
+          "kind": "f8",
+          "offset": 136
+        },
+        {
+          "name": "diff_interest",
+          "kind": "f8",
+          "offset": 144
+        },
+        {
+          "name": "trading_date",
+          "kind": "u4",
+          "offset": 152
+        },
+        {
+          "name": "action_date",
+          "kind": "u4",
+          "offset": 156
+        },
+        {
+          "name": "action_time",
+          "kind": "u4",
+          "offset": 160
+        },
+        {
+          "name": "reserve",
+          "kind": "u4",
+          "offset": 164
+        },
+        {
+          "name": "pre_close",
+          "kind": "f8",
+          "offset": 168
+        },
+        {
+          "name": "pre_settle",
+          "kind": "f8",
+          "offset": 176
+        },
+        {
+          "name": "pre_interest",
+          "kind": "f8",
+          "offset": 184
+        },
+        {
+          "name": "bid_price_0",
+          "kind": "f8",
+          "offset": 192
+        },
+        {
+          "name": "bid_price_1",
+          "kind": "f8",
+          "offset": 200
+        },
+        {
+          "name": "bid_price_2",
+          "kind": "f8",
+          "offset": 208
+        },
+        {
+          "name": "bid_price_3",
+          "kind": "f8",
+          "offset": 216
+        },
+        {
+          "name": "bid_price_4",
+          "kind": "f8",
+          "offset": 224
+        },
+        {
+          "name": "bid_price_5",
+          "kind": "f8",
+          "offset": 232
+        },
+        {
+          "name": "bid_price_6",
+          "kind": "f8",
+          "offset": 240
+        },
+        {
+          "name": "bid_price_7",
+          "kind": "f8",
+          "offset": 248
+        },
+        {
+          "name": "bid_price_8",
+          "kind": "f8",
+          "offset": 256
+        },
+        {
+          "name": "bid_price_9",
+          "kind": "f8",
+          "offset": 264
+        },
+        {
+          "name": "ask_price_0",
+          "kind": "f8",
+          "offset": 272
+        },
+        {
+          "name": "ask_price_1",
+          "kind": "f8",
+          "offset": 280
+        },
+        {
+          "name": "ask_price_2",
+          "kind": "f8",
+          "offset": 288
+        },
+        {
+          "name": "ask_price_3",
+          "kind": "f8",
+          "offset": 296
+        },
+        {
+          "name": "ask_price_4",
+          "kind": "f8",
+          "offset": 304
+        },
+        {
+          "name": "ask_price_5",
+          "kind": "f8",
+          "offset": 312
+        },
+        {
+          "name": "ask_price_6",
+          "kind": "f8",
+          "offset": 320
+        },
+        {
+          "name": "ask_price_7",
+          "kind": "f8",
+          "offset": 328
+        },
+        {
+          "name": "ask_price_8",
+          "kind": "f8",
+          "offset": 336
+        },
+        {
+          "name": "ask_price_9",
+          "kind": "f8",
+          "offset": 344
+        },
+        {
+          "name": "bid_qty_0",
+          "kind": "f8",
+          "offset": 352
+        },
+        {
+          "name": "bid_qty_1",
+          "kind": "f8",
+          "offset": 360
+        },
+        {
+          "name": "bid_qty_2",
+          "kind": "f8",
+          "offset": 368
+        },
+        {
+          "name": "bid_qty_3",
+          "kind": "f8",
+          "offset": 376
+        },
+        {
+          "name": "bid_qty_4",
+          "kind": "f8",
+          "offset": 384
+        },
+        {
+          "name": "bid_qty_5",
+          "kind": "f8",
+          "offset": 392
+        },
+        {
+          "name": "bid_qty_6",
+          "kind": "f8",
+          "offset": 400
+        },
+        {
+          "name": "bid_qty_7",
+          "kind": "f8",
+          "offset": 408
+        },
+        {
+          "name": "bid_qty_8",
+          "kind": "f8",
+          "offset": 416
+        },
+        {
+          "name": "bid_qty_9",
+          "kind": "f8",
+          "offset": 424
+        },
+        {
+          "name": "ask_qty_0",
+          "kind": "f8",
+          "offset": 432
+        },
+        {
+          "name": "ask_qty_1",
+          "kind": "f8",
+          "offset": 440
+        },
+        {
+          "name": "ask_qty_2",
+          "kind": "f8",
+          "offset": 448
+        },
+        {
+          "name": "ask_qty_3",
+          "kind": "f8",
+          "offset": 456
+        },
+        {
+          "name": "ask_qty_4",
+          "kind": "f8",
+          "offset": 464
+        },
+        {
+          "name": "ask_qty_5",
+          "kind": "f8",
+          "offset": 472
+        },
+        {
+          "name": "ask_qty_6",
+          "kind": "f8",
+          "offset": 480
+        },
+        {
+          "name": "ask_qty_7",
+          "kind": "f8",
+          "offset": 488
+        },
+        {
+          "name": "ask_qty_8",
+          "kind": "f8",
+          "offset": 496
+        },
+        {
+          "name": "ask_qty_9",
+          "kind": "f8",
+          "offset": 504
+        }
+      ]
+    },
+    "WTSBarStruct": {
+      "size": 88,
+      "fields": [
+        { "name": "date", "kind": "u4", "offset": 0, "ctypes_name": "date", "numpy_name": "date" },
+        { "name": "reserve_", "kind": "u4", "offset": 4, "ctypes_name": "reserve", "numpy_name": "reserve" },
+        { "name": "time", "kind": "u8", "offset": 8, "ctypes_name": "time", "numpy_name": "time" },
+        { "name": "open", "kind": "f8", "offset": 16, "ctypes_name": "open", "numpy_name": "open" },
+        { "name": "high", "kind": "f8", "offset": 24, "ctypes_name": "high", "numpy_name": "high" },
+        { "name": "low", "kind": "f8", "offset": 32, "ctypes_name": "low", "numpy_name": "low" },
+        { "name": "close", "kind": "f8", "offset": 40, "ctypes_name": "close", "numpy_name": "close" },
+        { "name": "settle", "kind": "f8", "offset": 48, "ctypes_name": "settle", "numpy_name": "settle" },
+        { "name": "money", "kind": "f8", "offset": 56, "ctypes_name": "money", "numpy_name": "turnover" },
+        { "name": "vol", "kind": "f8", "offset": 64, "ctypes_name": "vol", "numpy_name": "volume" },
+        { "name": "hold", "kind": "f8", "offset": 72, "ctypes_name": "hold", "numpy_name": "open_interest", "aliases": ["bid"] },
+        { "name": "add", "kind": "f8", "offset": 80, "ctypes_name": "diff", "numpy_name": "diff", "aliases": ["ask"] }
+      ],
+      "fields_note": "All 12 members are asserted. The header's last two members are anonymous unions (hold/bid at 72, add/ask at 80): one double each, so both aliases share the offset. Python speaks a different name for three of them (money->turnover, vol->volume, hold->open_interest in NumPy; add->diff in both) and 'reserve_' loses its underscore in ctypes; the ctypes_name/numpy_name entries record that mapping, which position-based tests assert instead of assuming identical names."
+    },
+    "WTSOrdQueStruct": {
+      "size": 280,
+      "fields": [
+        {
+          "name": "exchg",
+          "kind": "char_array",
+          "count": 16,
+          "offset": 0
+        },
+        {
+          "name": "code",
+          "kind": "char_array",
+          "count": 32,
+          "offset": 16
+        },
+        {
+          "name": "trading_date",
+          "kind": "u4",
+          "offset": 48
+        },
+        {
+          "name": "action_date",
+          "kind": "u4",
+          "offset": 52
+        },
+        {
+          "name": "action_time",
+          "kind": "u4",
+          "offset": 56
+        },
+        {
+          "name": "side",
+          "kind": "u4",
+          "offset": 60
+        },
+        {
+          "name": "price",
+          "kind": "f8",
+          "offset": 64
+        },
+        {
+          "name": "order_items",
+          "kind": "u4",
+          "offset": 72
+        },
+        {
+          "name": "qsize",
+          "kind": "u4",
+          "offset": 76
+        },
+        {
+          "name": "volumes",
+          "kind": "array",
+          "of": "u4",
+          "count": 50,
+          "offset": 80
+        }
+      ]
+    },
+    "WTSOrdDtlStruct": {
+      "size": 96,
+      "fields": [
+        {
+          "name": "exchg",
+          "kind": "char_array",
+          "count": 16,
+          "offset": 0
+        },
+        {
+          "name": "code",
+          "kind": "char_array",
+          "count": 32,
+          "offset": 16
+        },
+        {
+          "name": "trading_date",
+          "kind": "u4",
+          "offset": 48
+        },
+        {
+          "name": "action_date",
+          "kind": "u4",
+          "offset": 52
+        },
+        {
+          "name": "action_time",
+          "kind": "u4",
+          "offset": 56
+        },
+        {
+          "name": "index",
+          "kind": "u8",
+          "offset": 64
+        },
+        {
+          "name": "price",
+          "kind": "f8",
+          "offset": 72
+        },
+        {
+          "name": "volume",
+          "kind": "u4",
+          "offset": 80
+        },
+        {
+          "name": "side",
+          "kind": "u4",
+          "offset": 84
+        },
+        {
+          "name": "otype",
+          "kind": "u4",
+          "offset": 88
+        }
+      ]
+    },
+    "WTSTransStruct": {
+      "size": 112,
+      "fields": [
+        {
+          "name": "exchg",
+          "kind": "char_array",
+          "count": 16,
+          "offset": 0
+        },
+        {
+          "name": "code",
+          "kind": "char_array",
+          "count": 32,
+          "offset": 16
+        },
+        {
+          "name": "trading_date",
+          "kind": "u4",
+          "offset": 48
+        },
+        {
+          "name": "action_date",
+          "kind": "u4",
+          "offset": 52
+        },
+        {
+          "name": "action_time",
+          "kind": "u4",
+          "offset": 56
+        },
+        {
+          "name": "index",
+          "kind": "i8",
+          "offset": 64
+        },
+        {
+          "name": "ttype",
+          "kind": "u4",
+          "offset": 72
+        },
+        {
+          "name": "side",
+          "kind": "u4",
+          "offset": 76
+        },
+        {
+          "name": "price",
+          "kind": "f8",
+          "offset": 80
+        },
+        {
+          "name": "volume",
+          "kind": "u4",
+          "offset": 88
+        },
+        {
+          "name": "askorder",
+          "kind": "i8",
+          "offset": 96
+        },
+        {
+          "name": "bidorder",
+          "kind": "i8",
+          "offset": 104
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,24 @@
+# codebase-memory 索引排除规则（gitignore 语法）
+# 目的：只索引本仓库真实源码，排除本机 vendored 依赖、虚拟环境和临时构建产物
+
+# --- 本机 vendored Python 依赖 / 虚拟环境（不属于本仓库源码） ---
+.pylibs/
+.pylibs_build/
+.pylibs_pd2/
+.pylibs*/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# --- 临时脚本与构建产物 ---
+.tmp*/
+.wheels/
+build/
+dist/
+*.egg-info/
+node_modules/
+
+# --- 二进制 / 数据文件 ---
+*.pkl
+*.db

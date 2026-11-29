@@ -1,0 +1,35 @@
+linux (ryzen) final acceptance -- 2026-11-29
+host: ryzen / Ubuntu 24.04.5 / x86_64 / CPython 3.14.10 (conda-forge)
+tree: /home/ubuntu/wt-validation/final-20261129T0852Z/tree
+  assembled from tree.txz sha256 28e7bc2bb0dd801f5475a995c0c6a141cc2faaec215f16965408348eb6186a77
+  demos: copied from src-20261129t0621z, 179/179 sha256 verified against local manifest
+  wtpy/wrapper python modules: wr.tgz sha256 eba69fe6cbb25571c47ffda324a5620443a4e5a9763c381f68a06f36bcd374e1
+  wtpy/wrapper/linux: 13 shipped .so (sha256 identical across hosts, see linux_native_probe_*.txt)
+  .dockerignore f00eb7d4..., .gitignore 36ecfe26..., MANIFEST.in 56504560..., README.md 3752418b..., LICENSE 79574101...
+reference WonderTrader: upstream clone @ v0.9.9 (tag object bac153c64fa6cf8c7f5d13d8a439ccf98f403274, commit f2a84ed4);
+  header git blobs identical to the local reference (WTSStruct.h ca9bd6a47ee32be4...); remote HEAD==tag, so the
+  'also identical at HEAD 1e7c9193' leg remains a local-only result.
+toolchain: conda-forge g++ 16.2.0 (x86_64-conda-linux-gnu-g++)
+nohup: ignoring input
+
+== Python 3.14 acceptance matrix ==
+abi                    ok    137 passed in 0.95s
+analytics              ok    24 passed in 0.41s
+datahelper             ok    124 passed, 1 skipped, 4 xfailed in 0.69s
+integration            ok    85 passed in 0.54s
+monitor                ok    10 passed in 32.56s
+monitor_auth           ok    65 passed in 0.44s
+optimizer_cta          ok    35 passed in 11.18s
+optimizer_ga_hft       ok    44 passed in 22.00s
+optimizer_ga_hft_review ok    44 passed in 38.85s
+docker_runtime         ok    126 passed, 13 skipped in 0.22s
+optimizer_cta_review   ok    34 passed in 10.94s
+native-static-assert   ok    compiler: g++ (x86_64-conda-linux-gnu-g++ (conda-forge gcc 16.2.0-7) 16.2.0)
+interpreter: 3.14.10
+platform:    CPython x86_64
+note: pytest skips are reported above and allowed; the native static_assert gate is the
+      only step that may not pass by skipping (exit 3 = BLOCKED = failure).
+all required suites green and the ABI is compiler-verified
+EXIT=0
+ELAPSED_S=125
+Sun Nov 29 09:26:49 AM UTC 2026

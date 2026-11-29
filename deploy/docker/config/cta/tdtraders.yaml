@@ -1,0 +1,22 @@
+# Deliberately inactive. Never enable this before account, risk and recovery checks.
+traders:
+-   active: false
+    id: ctp
+    module: TraderCTP
+    savedata: true
+    riskmon:
+        active: true
+        policy:
+            default:
+                cancel_stat_timespan: 10
+                cancel_times_boundary: 20
+                cancel_total_limits: 470
+                order_stat_timespan: 10
+                order_times_boundary: 20
+    front: ''
+    broker: ''
+    appid: ''
+    authcode: ''
+    user: ''
+    pass: ''
+    quick: true

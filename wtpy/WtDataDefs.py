@@ -24,14 +24,37 @@ NpTypeTick = np.dtype([('exchg','S16'),('code','S32'),('price','d'),('open','d')
                 ('ask_qty_0','d'),('ask_qty_1','d'),('ask_qty_2','d'),('ask_qty_3','d'),('ask_qty_4','d'),\
                 ('ask_qty_5','d'),('ask_qty_6','d'),('ask_qty_7','d'),('ask_qty_8','d'),('ask_qty_9','d')])
 
-NpTypeTrans = np.dtype([('exchg','S16'),('code','S32'),('trading_date','u4'),('action_date','u4'),('action_time','u4'),\
-                ('index','i8'),('ttype','i4'),('side','i4'),('price','d'),('volume','u4'),('askorder', np.int64),('bidorder', np.int64)])
+# 下面三个逐笔类结构直接映射原生内存，原生头文件是 #pragma pack(push, 8)，
+# 因此这里按 names/formats/offsets/itemsize 显式钉死布局，不依赖 align= 推断：
+#   WTSTransStruct  sizeof=112  index/askorder/bidorder 为 int64_t，ttype/side/volume 为 uint32_t
+#   WTSOrdQueStruct sizeof=280  side/qsize/order_items 为 uint32_t，volumes 为 uint32_t[50]
+#   WTSOrdDtlStruct sizeof=96   index 为 uint64_t，volume/side/otype 为 uint32_t
+NpTypeTrans = np.dtype({
+    'names': ['exchg', 'code', 'trading_date', 'action_date', 'action_time',
+              'index', 'ttype', 'side', 'price', 'volume', 'askorder', 'bidorder'],
+    'formats': ['S16', 'S32', 'u4', 'u4', 'u4',
+                'i8', 'u4', 'u4', 'f8', 'u4', 'i8', 'i8'],
+    'offsets': [0, 16, 48, 52, 56, 64, 72, 76, 80, 88, 96, 104],
+    'itemsize': 112,
+})
 
-NpTypeOrdQue = np.dtype([('exchg','S16'),('code','S32'),('trading_date','u4'),('action_date','u4'),('action_time','u4'),\
-                ('side','u4'),('price','d'),('order_items','u4'),('qsize', np.int64),('volumes', np.uint32, 50)])
+NpTypeOrdQue = np.dtype({
+    'names': ['exchg', 'code', 'trading_date', 'action_date', 'action_time',
+              'side', 'price', 'order_items', 'qsize', 'volumes'],
+    'formats': ['S16', 'S32', 'u4', 'u4', 'u4',
+                'u4', 'f8', 'u4', 'u4', ('u4', (50,))],
+    'offsets': [0, 16, 48, 52, 56, 60, 64, 72, 76, 80],
+    'itemsize': 280,
+})
 
-NpTypeOrdDtl = np.dtype([('exchg','S16'),('code','S32'),('trading_date','u4'),('action_date','u4'),('action_time','u4'),\
-                ('index','i8'),('price','d'),('volume','u4'),('side','u4'),('otype','u4')])
+NpTypeOrdDtl = np.dtype({
+    'names': ['exchg', 'code', 'trading_date', 'action_date', 'action_time',
+              'index', 'price', 'volume', 'side', 'otype'],
+    'formats': ['S16', 'S32', 'u4', 'u4', 'u4',
+                'u8', 'f8', 'u4', 'u4', 'u4'],
+    'offsets': [0, 16, 48, 52, 56, 64, 72, 80, 84, 88],
+    'itemsize': 96,
+})
 
 class WtNpKline:
     '''

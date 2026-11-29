@@ -14,25 +14,28 @@ from setuptools import find_packages, setup, Command, Distribution
 # Package meta-data.
 NAME = 'wtpy'
 DESCRIPTION = 'Python Sub Framework Of WonderTrader'
-URL = 'https://github.com/wondertrader/wtpy'
+URL = 'https://github.com/bubbleswarm/wtpy'
 EMAIL = 'silencesword@foxmail.com'
 AUTHOR = 'Wesley Liu'
-REQUIRES_PYTHON = '>=3.8.0'
+REQUIRES_PYTHON = '>=3.14'
 VERSION = '0.9.9.3'
 
 # What packages are required for this module to be executed?
 REQUIRED = [
-    'numpy', 
-    'pandas==1.3.5',     
-    'chardet',
-    'pyyaml',
-    'xlsxwriter', 
-    'pyquery', 
-    'psutil', 
-    'fastapi',
-    'uvicorn',
-    'deap',
-    'websockets>=10.4'
+    'numpy==2.5.5', 
+    'pandas==3.1.1',     
+    'chardet==7.7.0',
+    'pyyaml==6.0.4',
+    'xlsxwriter==3.3.4', 
+    'pyquery==2.1.0', 
+    'psutil==7.2.2', 
+    'fastapi==0.165.0',
+    'uvicorn==0.55.0',
+    'deap==1.4.4',
+    'websockets==17.4',
+    'pytz==2026.6',
+    'itsdangerous==2.2.0',
+    'pycryptodome==4.6.0'
 ]
 
 # What packages are optional?
@@ -134,11 +137,11 @@ setup(
     classifiers=[
         # Trove classifiers
         # Full list: https://pypi.python.org/pypi?%3Aaction=list_classifiers
-        'License :: OSI Approved :: MIT License',
+
         'Programming Language :: Python',
         'Programming Language :: Python :: 3',
         'Programming Language :: Python :: Implementation :: CPython',
-        'Programming Language :: Python :: Implementation :: PyPy'
+        'Programming Language :: Python :: 3.14'
     ],
     # $ setup.py publish support.
     cmdclass={

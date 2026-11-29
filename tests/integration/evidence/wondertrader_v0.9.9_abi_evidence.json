@@ -1,0 +1,189 @@
+{
+  "environment": {
+    "python": "3.14.6",
+    "implementation": "CPython",
+    "platform": "Windows-11-10.0.26100-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1"
+  },
+  "golden_provenance": {
+    "project": "WonderTrader",
+    "tag": "v0.9.9",
+    "commit": "bac153c64fa6cf8c7f5d13d8a439ccf98f403274",
+    "headers": {
+      "structures": "src/Includes/WTSStruct.h",
+      "types": "src/Includes/WTSTypes.h",
+      "macros": "src/Includes/WTSMarcos.h"
+    },
+    "packing": "#pragma pack(push, 8) ... #pragma pack(pop) around the structured records",
+    "max_exchange_length": 16,
+    "max_instrument_length": 32,
+    "abi": "LP64, little-endian, 8-byte alignment (SysV x86-64)",
+    "native_build": {
+      "directory": "wtpy/wrapper/linux",
+      "format": "ELF64 little-endian, e_machine=62 (EM_X86_64)",
+      "version_marker": "WT_v0.9.9"
+    },
+    "note": "The bundled .so files embed the marker WT_v0.9.9; WTSStruct.h/PorterDefs.h/DataDefine.h are byte-identical between tag v0.9.9 and the current local checkout, so the reference header and the shipped binaries describe the same structures. Re-derive this file if either side changes."
+  },
+  "layouts": {
+    "WTSTickStruct": {
+      "header_size": 512,
+      "ctypes_size": 512,
+      "numpy_itemsize": 512,
+      "size_ok": true,
+      "field_mismatches": []
+    },
+    "WTSBarStruct": {
+      "header_size": 88,
+      "ctypes_size": 88,
+      "numpy_itemsize": 88,
+      "size_ok": true,
+      "field_mismatches": []
+    },
+    "WTSOrdQueStruct": {
+      "header_size": 280,
+      "ctypes_size": 280,
+      "numpy_itemsize": 280,
+      "size_ok": true,
+      "field_mismatches": []
+    },
+    "WTSOrdDtlStruct": {
+      "header_size": 96,
+      "ctypes_size": 96,
+      "numpy_itemsize": 96,
+      "size_ok": true,
+      "field_mismatches": []
+    },
+    "WTSTransStruct": {
+      "header_size": 112,
+      "ctypes_size": 112,
+      "numpy_itemsize": 112,
+      "size_ok": true,
+      "field_mismatches": []
+    }
+  },
+  "native": {
+    "directory": "wtpy\\wrapper\\linux",
+    "libraries": [
+      {
+        "name": "libCTPLoader.so",
+        "bytes": 842224,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libCTPOptLoader.so",
+        "bytes": 797168,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libTraderDumper.so",
+        "bytes": 903736,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtBtPorter.so",
+        "bytes": 2235640,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtDataStorage.so",
+        "bytes": 1547704,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtDataStorageAD.so",
+        "bytes": 438896,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtDtHelper.so",
+        "bytes": 778984,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtDtPorter.so",
+        "bytes": 1425920,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtDtServo.so",
+        "bytes": 1276952,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtExecMon.so",
+        "bytes": 2139936,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": [
+          "WT_v0.9.9"
+        ]
+      },
+      {
+        "name": "libWtMsgQue.so",
+        "bytes": 487432,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      },
+      {
+        "name": "libWtPorter.so",
+        "bytes": 2904224,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": [
+          "WT_v0.9.9"
+        ]
+      },
+      {
+        "name": "libWtRiskMonFact.so",
+        "bytes": 80800,
+        "elf_class": "ELF64",
+        "elf_machine": 62,
+        "wc_markers": []
+      }
+    ]
+  },
+  "upstream": {
+    "source": "D:\\code\\wondertrader",
+    "tag": "v0.9.9",
+    "commit": "bac153c64fa6cf8c7f5d13d8a439ccf98f403274",
+    "identical_since_tag": {
+      "src/Includes/WTSStruct.h": true,
+      "src/Includes/WTSTypes.h": true,
+      "src/Includes/WTSMarcos.h": true
+    }
+  },
+  "compiler_verification": {
+    "toolchain": "g++ 13.3.0 (Ubuntu 24.04, WSL2, x86-64)",
+    "source": "tests/integration/native/abi_static_assert.cpp",
+    "status": "verified: every size, alignment and field offset matched",
+    "note": "run_abi_static_assert.sh re-checks this on any host with a C++ compiler; it exits 3 (BLOCKED) where none exists, so absence is never reported as success"
+  },
+  "linux_probe": {
+    "evidence": "tests/integration/evidence/linux_native_probe_wsl2.txt",
+    "host": "WSL2 Ubuntu 24.04, glibc 2.39, Python 3.12.3 (ELF/glibc compatibility only)",
+    "result": "13/13 dlopen ok, no missing ldd deps, max GLIBC symbol 2.17, 5 porter-family libraries report UNIX v0.9.9 via get_version()",
+    "limit": "supplementary; the mandatory Linux runtime gate is the ryzen host on CPython 3.14"
+  },
+  "note": "ctypes/numpy agreement, ELF version marker and a compiling C++ static_assert together tie the Python decoders to the shipped binaries"
+}

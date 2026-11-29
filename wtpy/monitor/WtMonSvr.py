@@ -91,6 +91,35 @@ def get_tail(filename, N: int = 100, encoding="GBK"):
     return ''.join(last_line), len(last_line)
 
 
+def _is_valid_tokeninfo(tokeninfo) -> bool:
+    '''检查token解密出来的payload结构，结构不对的一律不能当作有效令牌'''
+    if not isinstance(tokeninfo, dict):
+        return False
+
+    # loginid在登录入口已经保证非空，令牌里缺了它就不能用
+    loginid = tokeninfo.get("loginid")
+    if not isinstance(loginid, str) or len(loginid) == 0:
+        return False
+
+    # role可能是空串(未分配角色)，这种令牌没有任何管理权限，但登录时确实会签发
+    if not isinstance(tokeninfo.get("role"), str):
+        return False
+
+    # products有两种既有形态：数据库用户是list，内置超管是空串，qrygrp都可以直接使用
+    if not isinstance(tokeninfo.get("products"), (str, list, tuple)):
+        return False
+
+    # expiretime必须是登录时写入的时间格式，避免异常取值绕过下面的过期比较
+    exptime = tokeninfo.get("expiretime")
+    if not isinstance(exptime, str):
+        return False
+    try:
+        datetime.datetime.strptime(exptime, "%Y.%m.%d %H:%M:%S")
+    except ValueError:
+        return False
+
+    return True
+
 def check_auth(request: Request, token:str = None, seckey:str = None):
     if token is None:
         tokeninfo = get_session(request, "tokeninfo")
@@ -112,15 +141,22 @@ def check_auth(request: Request, token:str = None, seckey:str = None):
 
         return True, tokeninfo
     else:
-        tokeninfo = AES_Decrypt(seckey, token)
-        # session里没有用户信息
-        if tokeninfo is None:
+        # token是AES加密后的JSON字符串，必须先解析成对象，不能直接把字符串按dict下标读
+        tokeninfo = None
+        if isinstance(token, str) and len(token) > 0 and isinstance(seckey, str) and len(seckey) > 0:
+            try:
+                tokeninfo = json.loads(AES_Decrypt(seckey, token))
+            except Exception:
+                # 非法base64、密文、填充、utf8或JSON，一律按认证失败处理，异常细节不外泄
+                tokeninfo = None
+
+        # token无法解析或payload结构不合法，直接拒绝，不能退化成匿名访问
+        if not _is_valid_tokeninfo(tokeninfo):
             return False, {
                 "result": -999,
                 "message": "请先登录"
             }
 
-        # session里有用户信息，则要读取
         exptime = tokeninfo["expiretime"]
         now = datetime.datetime.now().replace(tzinfo=pytz.timezone('UTC')).strftime("%Y.%m.%d %H:%M:%S")
         if now > exptime:
@@ -302,6 +338,9 @@ class WtMonSink:
 
 from fastapi.middleware.cors import CORSMiddleware
 
+# 访问令牌的默认密钥, AES只接受16/24/32字节的密钥, 这里固定为16字节
+DEFAULT_TOKEN_SECKEY = "WtMonSvr@2021###"
+
 class WtMonSvr(WatcherSink):
 
     def __init__(self, static_folder: str = "static/", deploy_dir="C:/", sink: WtMonSink = None, notifyTimeout:bool = True):
@@ -359,12 +398,26 @@ class WtMonSvr(WatcherSink):
         self.init_mgr_apis(app)
         self.init_comm_apis(app)
 
-    def enable_token(self, seckey: str = "WtMonSvr@2021"):
+    def enable_token(self, seckey: str = DEFAULT_TOKEN_SECKEY):
         '''
         启用访问令牌, 默认通过session方式验证
         注意: 这里如果启用令牌访问的话, 需要安装pycryptodome, 所以改成单独控制
+
+        默认密钥为16字节的DEFAULT_TOKEN_SECKEY(历史默认值只有13字节, AES无法使用);
+        显式传入的16/24/32字节密钥保持不变, token与签发时使用的密钥绑定,
+        默认密钥变化后, 旧默认密钥签发的token需要重新登录签发。
         '''
         
+        # 提前校验密钥, 避免到签发token时才抛出AES的底层错误
+        if not isinstance(seckey, str):
+            raise ValueError("token密钥(seckey)必须是str类型, 实际为: %s" % type(seckey).__name__)
+        try:
+            keylen = len(seckey.encode("utf8"))
+        except UnicodeEncodeError:
+            raise ValueError("token密钥(seckey)无法按UTF-8编码, 请使用16/24/32字节的密钥")
+        if keylen not in (16, 24, 32):
+            raise ValueError("token密钥(seckey)长度必须为16/24/32字节(AES要求), 当前为%d字节" % keylen)
+
         self.__sec_key__ = seckey
         self.__token_enabled__ = True
 

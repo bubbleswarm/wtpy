@@ -1,0 +1,41 @@
+{
+  "_comment": [
+    "Authoritative package metadata for pins that are NOT present in the local .wheels",
+    "cache, so the offline closure audit can still resolve them. Fetched from the public",
+    "PyPI JSON API (https://pypi.org/pypi/<name>/<version>/json) during the review; each",
+    "entry keeps the published requires_dist verbatim so a reader can re-check it.",
+    "Only consulted when no local wheel provides METADATA for that name."
+  ],
+  "provenance": {
+    "source": "https://pypi.org/pypi/{name}/{version}/json",
+    "retrieved": "2026-11-29",
+    "scope": "Linux x86_64, ordinary (GIL) CPython 3.14"
+  },
+  "packages": {
+    "moocore": {
+      "version": "0.3.2",
+      "requires_dist": ["cffi>=1.17.1", "numpy>=1.24", "platformdirs"],
+      "manylinux_wheels": ["moocore-0.3.2-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl"]
+    },
+    "cffi": {
+      "version": "2.1.1",
+      "requires_dist": ["pycparser; implementation_name != \"PyPy\""]
+    },
+    "pycparser": {
+      "version": "3.12",
+      "requires_dist": []
+    },
+    "platformdirs": {
+      "version": "4.14.9",
+      "requires_dist": []
+    },
+    "packaging": {
+      "version": "26.4",
+      "requires_dist": []
+    },
+    "pip": {
+      "version": "26.3",
+      "requires_dist": []
+    }
+  }
+}

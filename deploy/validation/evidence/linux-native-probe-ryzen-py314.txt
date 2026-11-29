@@ -1,0 +1,46 @@
+# ryzen 原生 .so 运行态探测（真实 CPython 3.14 进程内）
+
+- 时间: 2026-11-29（UTC+8 上午）
+- 主机: ryzen, Ubuntu 24.04.5 LTS, kernel 6.8.0-151-generic, x86_64
+- 解释器: Python 3.14.10 | packaged by conda-forge @ /home/ubuntu/wt-validation/py314/bin/python3.14
+- binutils: 同前缀安装（宿主本身无 readelf/nm/objdump）
+- 被测目录: /home/ubuntu/wtpy/wtpy/wrapper/linux （**既有 checkout，只读，未修改**）
+- 命令: `PATH=~/wt-validation/py314/bin:$PATH sh ~/wt-validation/tools/probe_linux_native.sh ~/wtpy/wtpy/wrapper/linux ~/wt-validation/py314/bin/python3.14`
+- 判据来源: linux-integration（size/sha256、ldd not found=0、GLIBC_* ≤ 目标 glibc、nm -D 非零、dlopen 13/13、5 porter get_version 含 v0.9.9）
+- 结果: PASS（RC=0）
+
+```
+== dir: /home/ubuntu/wtpy/wtpy/wrapper/linux
+== interpreter: 3.14.10 /home/ubuntu/wt-validation/py314/bin/python3.14
+== binutils: readelf=True nm=True  target_glibc<=2.36
+
+library                             size sha256[:16]        ldd    maxGLIBC nm     dlopen  get_version
+libCTPLoader.so                   842224 fe906ed55e3a814b   ok     2.14     768    ok      
+libCTPOptLoader.so                797168 82615974d16818e5   ok     2.14     767    ok      
+libTraderDumper.so                903736 ce01593e3fb34e98   ok     2.17     1202   ok      
+libWtBtPorter.so                 2235640 bdf93ddf909e7364   ok     2.17     2568   ok      UNIX v0.9.9 Build@Dec 31 2023 22:42:33
+libWtDataStorage.so              1547704 8b2e6afb98fa5795   ok     2.17     959    ok      
+libWtDataStorageAD.so             438896 e193968a9afe807a   ok     2.17     211    ok      
+libWtDtHelper.so                  778984 e9888795e3a0ed84   ok     2.14     458    ok      
+libWtDtPorter.so                 1425920 5361fedef0518d1e   ok     2.17     2134   ok      UNIX v0.9.9 Build@Dec 31 2023 22:45:55
+libWtDtServo.so                  1276952 ecb804c83753f004   ok     2.17     1288   ok      UNIX v0.9.9 Build@Dec 31 2023 22:42:46
+libWtExecMon.so                  2139936 0313299ea2e6cc49   ok     2.17     3345   ok      UNIX v0.9.9 Build@Dec 31 2023 22:47:56
+libWtMsgQue.so                    487432 2646d2249ee1dfca   ok     2.17     567    ok      
+libWtPorter.so                   2904224 17d13e57fcdcdbd4   ok     2.17     4239   ok      UNIX v0.9.9 Build@Dec 31 2023 22:48:20
+libWtRiskMonFact.so                80800 7b319c879571f618   ok     2.17     21     ok      
+
+check ldd_clean              True
+check today_exports_nonzero  True
+check dlopen_all_ok          True
+check porter_versions_ok     True
+check glibc_within_target    True
+RESULT: PASS
+```
+
+## 结论与局限
+
+- 成立：13/13 shipped .so 在**真实 CPython 3.14.10 进程内** dlopen 成功；ldd 无缺失；所需最高 GLIBC 符号版本 2.17 ≤ bookworm 2.36；
+  5 个 porter 库 get_version() 自报 `UNIX v0.9.9 Build@Dec 31 2023 …`（与 WSL2 侧 3.12 结果一致）。
+- 未成立：不含 pip 安装后的 `import wtpy`、不含引擎实例化/回测——这些由容器内 `deploy/docker/verify_runtime.py` 与固定数据回测覆盖（需 docker daemon，当前 blocked）。
+- 名称说明：`libWtPorter.so` 未导出 `get_last_error`，脚本已改为存在性探测后跳过，属预期而非缺陷。
+- 被测目录为既有 checkout（HEAD 45afe76），未被修改；本证据绑定的是上面列出的 size+sha256。

@@ -1,0 +1,33 @@
+basefiles:
+    commodity: /etc/wtpy/common/commodities.json
+    contract: /etc/wtpy/common/contracts.json
+    holiday: /etc/wtpy/common/holidays.json
+    session: /etc/wtpy/common/sessions.json
+    utf-8: true
+
+broadcaster:
+    active: false
+    bport: 3997
+    broadcast:
+    -   host: 255.255.255.255
+        port: 9001
+        type: 2
+
+shmcaster:
+    active: true
+    path: /var/lib/wtpy/run/exchange.membin
+
+parsers: /etc/wtpy/datakit/mdparsers.yaml
+statemonitor: /etc/wtpy/datakit/statemonitor.yaml
+
+writer:
+    module: WtDataStorage
+    async: false
+    groupsize: 20
+    path: /var/lib/wtpy/storage
+    savelog: false
+    disabletick: false
+    disablemin1: false
+    disablemin5: false
+    disableday: false
+    disablehis: false

@@ -1,0 +1,10 @@
+# Deliberately inactive. Fill in and review a market-data account before enabling.
+parsers:
+-   active: false
+    id: parser
+    module: ParserCTP
+    front: ''
+    broker: ''
+    user: ''
+    pass: ''
+    code: ''

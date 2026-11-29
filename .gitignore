@@ -1,3 +1,6 @@
+/.venv/
+/.venv-tqsdk314/
+.venv-tqsdk314/
 */__pycache__
 *.pyc
 .DS_Store
@@ -27,3 +30,19 @@ ParserCTPFlow
 *.con
 *.dmb
 *.dsb
+
+# Local scratch files and temporary workspaces
+/.tmp*
+/tmp*
+/.pytest_cache/
+/.tmp_tmp/
+/pip-*/
+/pytest-of-*/
+/hftrev_*/
+/hfttick_*/
+/sa4probe_*/
+
+# Built / vendored artifacts (not source)
+/.pylibs*/
+/.wheels/
+/deploy/validation/dist/

@@ -109,7 +109,7 @@ class DHRqData(BaseDataHelper):
                 stocks[sInfo["exchg"]][rawcode] = sInfo
 
         logging.info("Writing code list into file %s..." % (filename))
-        f = open(filename, 'w')
+        f = open(filename, 'w', encoding='utf-8')
         f.write(json.dumps(stocks, sort_keys=True, indent=4, ensure_ascii=False))
         f.close()
 
@@ -141,7 +141,7 @@ class DHRqData(BaseDataHelper):
                 })
         
         logging.info("Writing adjust factors into file %s..." % (filename))
-        f = open(filename, 'w+')
+        f = open(filename, 'w+', encoding='utf-8')
         f.write(json.dumps(stocks, sort_keys=True, indent=4, ensure_ascii=False))
         f.close()
 

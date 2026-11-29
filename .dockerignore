@@ -1,0 +1,34 @@
+.git/
+.gitignore
+.dockerignore
+Dockerfile
+compose.yaml
+.env
+.codebase-memory/
+.venv/
+/.venv-tqsdk314/
+.venv-tqsdk314/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+dist/
+build/
+*.egg-info/
+outputs_bt/
+BtLogs/
+Logs/
+demos/test_monitor/bt_deploy/
+demos/storage/
+wtpy/wrapper/x64/
+wtpy/wrapper/x86/
+# Local build/review scratch: virtualenv trees, wheel caches, pip temp dirs,
+# pytest sandboxes and ad-hoc probe directories must never enter the context.
+.pylibs*/
+.wheels/
+.pytest_cache/
+pytest-of-*/
+pip-*/
+tmp*/
+.tmp*/
+sa4*/

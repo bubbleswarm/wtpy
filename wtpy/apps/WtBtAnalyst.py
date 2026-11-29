@@ -1181,8 +1181,9 @@ def output_closes(workbook:Workbook, df_closes:df, capital = 500000):
     df_closes["total_profit_ratio"] = df_closes["totalprofit"]*100/capital
     df_closes["max_profit_ratio"] = df_closes["maxprofit"]*100/capital
     df_closes["max_loss_ratio"] = df_closes["maxloss"]*100/capital
-    df_closes['direct'].replace('SHORT', '空', inplace=True)
-    df_closes['direct'].replace('LONG', '多', inplace=True)
+    # pandas 3 copy-on-write: an inplace replace on df_closes['direct'] only
+    # updates the temporary Series, so the whole column has to be reassigned
+    df_closes['direct'] = df_closes['direct'].replace({'SHORT': '空', 'LONG': '多'})
 
     worksheet.write_column('A4', df_closes.index+1, value_format)
     worksheet.write_column('B4', df_closes['code'], value_format)
@@ -1758,7 +1759,7 @@ class WtBtAnalyst:
                 }
                 closes_all.append(litem)
             df_closes['time'] = df_closes['closetime'].apply(lambda x: datetime.strptime(str(x), '%Y%m%d%H%M'))
-            df_c_m = df_closes.resample(rule='M', on='time', label='right',
+            df_c_m = df_closes.resample(rule='ME', on='time', label='right',
                                                                     closed='right').agg({
                 'profit': 'sum',
                 'maxprofit': 'sum',
@@ -1780,7 +1781,7 @@ class WtBtAnalyst:
                 }
                 closes_month.append(litem)
 
-            df_c_y = df_closes.resample(rule='Y', on='time', label='right',
+            df_c_y = df_closes.resample(rule='YE', on='time', label='right',
                                         closed='right').agg({
                 'profit': 'sum',
                 'maxprofit': 'sum',

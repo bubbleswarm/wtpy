@@ -4,6 +4,8 @@ import json
 import yaml
 import datetime
 import ctypes
+import importlib
+import traceback
 
 import os
 import math
@@ -142,12 +144,160 @@ def ayalyze_result(strName:str, time_range:tuple, params:dict, capital = 5000000
 
     return
 
+# 优化器统一使用的多进程启动方式
+# Python3.14起Linux默认的启动方式已经变成forkserver，为了保证跨平台行为一致，
+# 优化器内部统一显式使用spawn上下文，不依赖进程的全局默认启动方式，
+# 也不在模块导入阶段调用multiprocessing.set_start_method
+WORKER_START_METHOD = "spawn"
+
+
+def get_optimizer_mp_context():
+    '''
+    获取优化器统一使用的multiprocessing上下文，固定为spawn
+    '''
+    return multiprocessing.get_context(WORKER_START_METHOD)
+
+
+def build_default_log_cfg():
+    '''
+    构建默认的日志配置\n
+    没有logcfg_tpl模板文件时也必须给出带root logger的合法配置，
+    否则原生引擎初始化日志时会抛std::runtime_error并直接abort
+    （Linux实测：logCfg="{}" -> "root logger can not be null" -> SIGABRT/exitcode=6）
+    '''
+    return {"root": {"level": "info", "sinks": list()}}
+
+
+def build_strategy_reference(strategy_type):
+    '''
+    生成策略类的可pickle引用信息，子进程根据引用信息自行导入策略类\n
+
+    @strategy_type  策略类型
+    '''
+    if strategy_type is None:
+        return None
+
+    module_name = getattr(strategy_type, "__module__", None)
+    qualname = getattr(strategy_type, "__qualname__", None)
+    if not module_name or not qualname or "<locals>" in qualname:
+        raise ValueError(f"策略类{strategy_type}必须定义在可导入的模块中（模块级类），"
+            f"spawn子进程需要通过模块导入的方式才能自行加载策略")
+
+    return {"module": module_name, "qualname": qualname}
+
+
+def load_strategy(strategy_ref):
+    '''
+    在子进程中根据引用信息导入策略类\n
+
+    @strategy_ref   策略引用信息，由build_strategy_reference生成
+    '''
+    target = importlib.import_module(strategy_ref["module"])
+    for name in strategy_ref["qualname"].split("."):
+        target = getattr(target, name)
+
+    if not isinstance(target, type):
+        raise TypeError(f"策略引用{strategy_ref}指向的不是一个类型")
+
+    return target
+
+
+def build_task_group_payload(env_params, gpName:str, params:list, counter, capital = 5000000, rf = 0, period = 240,
+    strategy_type = None, cpp_stra_module = None, cpp_stra_type = None, errors = None):
+    '''
+    生成传给子进程的payload\n
+    payload只允许包含可pickle的配置和原生类型，策略类会被转换成模块引用信息，
+    由子进程自行导入；这里不传递优化器实例、self、绑定方法或者已经初始化的原生引擎\n
+
+    @env_params     回测环境配置
+    @gpName         工作组名称
+    @params         该工作组要回测的参数组
+    @counter        进度计数器（Manager代理）
+    @errors         异常信息收集列表（Manager代理，可以为空）
+    '''
+    env_copy = dict()
+    for key, val in env_params.items():
+        env_copy[key] = val.copy() if isinstance(val, dict) else val
+
+    return {
+        "group_name": gpName,
+        "env_params": env_copy,
+        "params": [param_info.copy() for param_info in params],
+        "counter": counter,
+        "capital": capital,
+        "rf": rf,
+        "period": period,
+        "strategy_ref": build_strategy_reference(strategy_type),
+        "cpp_stra_module": cpp_stra_module,
+        "cpp_stra_type": cpp_stra_type,
+        "errors": errors
+    }
+
+
+def build_worker_batches(total_size:int, worker_num:int):
+    '''
+    计算实际需要的工作进程数，以及每个进程负责的参数组数量\n
+    参数组比工作进程少时不会产生空任务进程，参数组在进程之间尽量均分，不丢也不重\n
+
+    @total_size     参数组总数
+    @worker_num     期望的工作进程数
+    '''
+    if worker_num <= 0:
+        raise ValueError(f"worker_num必须为正整数，当前值为{worker_num}")
+
+    worker_cnt = min(worker_num, total_size)
+    if worker_cnt <= 0:
+        return list()
+
+    base_cnt = total_size // worker_cnt
+    extra_cnt = total_size % worker_cnt
+    batches = list()
+    for i in range(worker_cnt):
+        batches.append(base_cnt + (1 if i < extra_cnt else 0))
+
+    return batches
+
+
+def run_task_group(payload:dict):
+    '''
+    spawn子进程的入口函数，必须是模块级可导入函数\n
+    子进程内部导入策略、初始化原生引擎，并在结束时（含异常）释放原生引擎\n
+
+    @payload    由build_task_group_payload生成的payload
+    '''
+    try:
+        start_task_group(
+            env_params=payload["env_params"],
+            gpName=payload["group_name"],
+            params=payload["params"],
+            counter=payload["counter"],
+            capital=payload["capital"],
+            rf=payload["rf"],
+            period=payload["period"],
+            cpp_stra_module=payload["cpp_stra_module"],
+            cpp_stra_type=payload["cpp_stra_type"],
+            strategy_ref=payload["strategy_ref"])
+    except BaseException:
+        errors = payload.get("errors")
+        if errors is not None:
+            try:
+                errors.append(f"{payload.get('group_name')}: {traceback.format_exc()}")
+            except Exception:
+                pass
+        raise
+
+
 def start_task_group(env_params, gpName:str, params:list, counter, capital = 5000000, rf = 0, period = 240, 
-    strategy_type = None, cpp_stra_module = None, cpp_stra_type = None):
+    strategy_type = None, cpp_stra_module = None, cpp_stra_type = None, strategy_ref = None):
     '''
-    启动多个回测任务，来回测一组参数，这里共用一个engine，因此可以避免多次io
+    启动多个回测任务，来回测一组参数，这里共用一个engine，因此可以避免多次io\n
+
     @params 参数组
+    @strategy_ref   策略引用信息，传入时在子进程内部导入策略类
     '''
+    if strategy_ref is not None:
+        strategy_type = load_strategy(strategy_ref)
+
     is_yaml = True
     fname = "./logcfg_tpl.yaml"
     if not os.path.exists(fname):
@@ -157,7 +307,7 @@ def start_task_group(env_params, gpName:str, params:list, counter, capital = 500
     print(f"{gpName} 共有{len(params)}组参数，开始回测...")
 
     if not os.path.exists(fname):
-        content = "{}"
+        content = json.dumps(build_default_log_cfg())
     else:
         f = open(fname, "r")
         content =f.read()
@@ -166,43 +316,50 @@ def start_task_group(env_params, gpName:str, params:list, counter, capital = 500
         if is_yaml:
             content = json.dumps(yaml.full_load(content))
 
-    engine = WtBtEngine(eType=EngineType.ET_CTA, logCfg=content, isFile=False)
-    # 配置类型的参数相对固定
-    if env_params["iscfgfile"]:
-        engine.init(env_params["deps_dir"], env_params["cfgfile"], 
-            env_params["deps_files"]["commfile"], env_params["deps_files"]["contractfile"],
-            env_params["deps_files"]["sessionfile"], env_params["deps_files"]["holidayfile"],
-            env_params["deps_files"]["hotfile"], env_params["deps_files"]["secondfile"])
-    else:
-        engine.init_with_config(env_params["deps_dir"], env_params["cfgfile"],
-            env_params["deps_files"]["commfile"], env_params["deps_files"]["contractfile"],
-            env_params["deps_files"]["sessionfile"], env_params["deps_files"]["holidayfile"],
-            env_params["deps_files"]["hotfile"], env_params["deps_files"]["secondfile"])
-    engine.configBTStorage(mode=env_params["storage_type"], path=env_params["storage_path"], storage=env_params["storage"])
-    # 遍历参数组
-    total = len(params)
-    cnt = 0
-    for param in params:
-        cnt += 1
-        print(f"{gpName} 正在回测{cnt}/{total}")
-        name = param["name"]
-        
-        engine.configBacktest(param["start_time"], param["end_time"])
-        time_range = (param["start_time"], param["end_time"])
-        # 去掉多余的参数
-        param.pop("start_time")
-        param.pop("end_time")
-        if cpp_stra_module is not None:
-            param.pop("name")
-            engine.setExternalCtaStrategy(name, cpp_stra_module, cpp_stra_type, param)
+    engine = None
+    engine_ready = False
+    try:
+        engine = WtBtEngine(eType=EngineType.ET_CTA, logCfg=content, isFile=False)
+        # 配置类型的参数相对固定
+        if env_params["iscfgfile"]:
+            engine.init(env_params["deps_dir"], env_params["cfgfile"], 
+                env_params["deps_files"]["commfile"], env_params["deps_files"]["contractfile"],
+                env_params["deps_files"]["sessionfile"], env_params["deps_files"]["holidayfile"],
+                env_params["deps_files"]["hotfile"], env_params["deps_files"]["secondfile"])
         else:
-            straInfo = strategy_type(**param)
-            engine.set_cta_strategy(straInfo)
-        engine.commitBTConfig()
-        engine.run_backtest()
-        ayalyze_result(name, time_range, param, capital, rf, period)
-        counter.value += 1
-    engine.release_backtest()
+            engine.init_with_config(env_params["deps_dir"], env_params["cfgfile"],
+                env_params["deps_files"]["commfile"], env_params["deps_files"]["contractfile"],
+                env_params["deps_files"]["sessionfile"], env_params["deps_files"]["holidayfile"],
+                env_params["deps_files"]["hotfile"], env_params["deps_files"]["secondfile"])
+        engine.configBTStorage(mode=env_params["storage_type"], path=env_params["storage_path"], storage=env_params["storage"])
+        engine_ready = True
+        # 遍历参数组
+        total = len(params)
+        cnt = 0
+        for param in params:
+            cnt += 1
+            print(f"{gpName} 正在回测{cnt}/{total}")
+            name = param["name"]
+            
+            engine.configBacktest(param["start_time"], param["end_time"])
+            time_range = (param["start_time"], param["end_time"])
+            # 去掉多余的参数
+            param.pop("start_time")
+            param.pop("end_time")
+            if cpp_stra_module is not None:
+                param.pop("name")
+                engine.setExternalCtaStrategy(name, cpp_stra_module, cpp_stra_type, param)
+            else:
+                straInfo = strategy_type(**param)
+                engine.set_cta_strategy(straInfo)
+            engine.commitBTConfig()
+            engine.run_backtest()
+            ayalyze_result(name, time_range, param, capital, rf, period)
+            counter.value += 1
+    finally:
+        # 子进程内部初始化的原生引擎由子进程自己释放，异常时也要释放
+        if engine_ready and engine is not None:
+            engine.release_backtest()
 
 class ParamInfo:
     '''
@@ -427,58 +584,127 @@ class WtCtaOptimizer:
         f.close()
         return param_groups
 
+    def __stop_worker__(self, task):
+        '''
+        终止一个还在运行的子进程并回收，已经结束的进程只做join\n
+
+        @task   子进程
+        '''
+        try:
+            if task.is_alive():
+                task.terminate()
+        except Exception:
+            pass
+        task.join(10)
+        if task.is_alive():
+            # 子进程卡在原生库内部时terminate可能不生效，兜底强杀
+            try:
+                task.kill()
+            except Exception:
+                pass
+            task.join()
+
+    def __wait_workers__(self, processes:list, total_size:int, stime):
+        '''
+        等待所有子进程结束，并收集异常退出的子进程信息\n
+        只要有子进程异常退出就立即终止其余还在运行的子进程（fail-fast），
+        然后把所有进程join掉，由调用方统一清理Manager并抛出异常\n
+
+        @processes      子进程列表
+        @total_size     参数组总数
+        @stime          开始时间
+        '''
+        failures = list()
+        running = list(processes)
+        try:
+            while len(running) > 0:
+                for task in list(running):
+                    if not task.is_alive():
+                        running.remove(task)
+                        task.join()
+                        if task.exitcode != 0:
+                            failures.append((task.name, task.exitcode))
+                            print(f"{task.name} 异常退出，exitcode={task.exitcode}")
+                        else:
+                            print(f"{task.name} 结束工作了(剩余{len(running)})")
+
+                if len(failures) > 0:
+                    # fail-fast：其余任务已经没有必要继续跑，立即终止并回收
+                    for task in list(running):
+                        print(f"{task.name} 因其他任务失败被终止")
+                        self.__stop_worker__(task)
+                        running.remove(task)
+                    break
+
+                if self.notifier is not None:
+                    elapse = datetime.datetime.now() - stime
+                    done = self.counter.value
+                    self.notifier.on_state(total_size, done, done*100/total_size, int(elapse.total_seconds()*1000))
+                if len(running) > 0:
+                    time.sleep(0.5)
+        finally:
+            # 出现其他异常（例如notifier抛错）时同样要终止并回收所有子进程
+            for task in list(running):
+                self.__stop_worker__(task)
+
+        return failures
+
     def go(self, order_by_field:str = "", out_marker_file:str = "strategies.json", out_summary_file:str = "total_summary.csv", capital = 5000000, rf = 0, period = 240):
         '''
         启动优化器\n
         @order_by_field     参数排序字段
         @markerfile         标记文件名，回测完成以后分析会用到
         '''
+        # worker_num不合法时直接给出清晰的错误，避免后面除零
+        if self.worker_num <= 0:
+            raise ValueError(f"worker_num必须为正整数，当前值为{self.worker_num}")
+
         self.tasks = self.__gen_tasks__(out_marker_file, order_by_field)
         if self.notifier is not None:
             self.notifier.on_start(len(self.tasks))
-        
+
         stime = datetime.datetime.now()
-        self.counter = multiprocessing.Manager().Value(ctypes.c_int, 0)
-        pool = []
         total_size = len(self.tasks)
-        gpSize = math.floor(total_size / self.worker_num)
-        leftSz = total_size % self.worker_num
-        if gpSize == 0:
-            gpSize = 1
-        work_id = 0
-        max_cnt = min(self.worker_num,total_size)
-        fromIdx = 0
-        for i in range(max_cnt):
-            work_id = i + 1
-            work_name = f"Worker[{work_id}]"
-            thisCnt = gpSize
-            if leftSz > 0:
-                thisCnt += 1
-                leftSz -= 1
+        # 只有真正有参数组的工作进程才会被创建，避免空任务进程白初始化原生引擎
+        batches = build_worker_batches(total_size, self.worker_num)
+        # 显式使用spawn上下文，不依赖进程的全局默认启动方式
+        mp_context = get_optimizer_mp_context()
+        manager = mp_context.Manager()
+        processes = list()
+        try:
+            self.counter = manager.Value(ctypes.c_int, 0)
+            errors = manager.list()
+            fromIdx = 0
+            for i, thisCnt in enumerate(batches):
+                work_name = f"Worker[{i + 1}]"
 
-            params = self.tasks[fromIdx: fromIdx + thisCnt]
-            p = multiprocessing.Process(
-                target=start_task_group, 
-                args=(self.env_params, work_name, params, self.counter, capital, rf, period, self.strategy_type, self.cpp_stra_module, self.cpp_stra_type), 
-                name=work_name)
-            p.start()
-            print(f"{work_name} 开始工作")
-            pool.append(p)
+                params = self.tasks[fromIdx: fromIdx + thisCnt]
+                # payload中只放可pickle的配置，策略类转换成模块引用由子进程自行导入
+                payload = build_task_group_payload(self.env_params, work_name, params, self.counter,
+                    capital = capital, rf = rf, period = period, strategy_type = self.strategy_type,
+                    cpp_stra_module = self.cpp_stra_module, cpp_stra_type = self.cpp_stra_type, errors = errors)
+                p = mp_context.Process(target=run_task_group, args=(payload,), name=work_name)
+                p.start()
+                print(f"{work_name} 开始工作")
+                processes.append(p)
 
-            fromIdx += thisCnt
-        
-        alive_cnt = len(pool)
-        while alive_cnt > 0:
-            for task in pool:
-                if not task.is_alive():
-                    pool.remove(task)
-                    alive_cnt -= 1
-                    print(f"{task.name} 结束工作了(剩余{alive_cnt})")
+                fromIdx += thisCnt
 
-            if self.notifier is not None:
-                elapse = datetime.datetime.now() - stime
-                self.notifier.on_state(total_size, self.counter.value, self.counter.value*100/total_size, int(elapse.total_seconds()*1000))            
-            time.sleep(0.5)
+            failures = self.__wait_workers__(processes, total_size, stime)
+            if len(failures) > 0:
+                msg = "参数优化任务执行失败: " + ", ".join([f"{name}异常退出(exitcode={code})" for name, code in failures])
+                details = [str(item) for item in errors]
+                if len(details) > 0:
+                    msg += "\n" + "\n".join(details)
+                raise RuntimeError(msg)
+        finally:
+            # 无论成功失败，都要回收子进程并关闭Manager
+            for task in processes:
+                self.__stop_worker__(task)
+            try:
+                manager.shutdown()
+            except Exception:
+                traceback.print_exc()
 
         #开始汇总回测结果
         f = open(out_marker_file, "r")

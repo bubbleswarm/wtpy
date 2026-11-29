@@ -1,0 +1,75 @@
+# deploy/validation/mock/compose.val.yaml — 隔离验收覆盖层（只读仓库文件，不改 compose.yaml）
+#
+# 作用：
+#   1. 给所有服务打验收标签，便于按标签审计/清理；
+#   2. 对 datakit / cta 施加 network_mode: none —— 从网络层硬保证不可能发出真实订单；
+#   3. 新增 val-sim 服务，用镜像内固定 csv 数据跑确定性 CTA 回测（mocker，无柜台）。
+#
+# 用法（始终与 compose.yaml 叠加）：
+#   docker compose --env-file deploy/validation/validation.env \
+#     -p wtpy-val-<run> -f compose.yaml -f deploy/validation/mock/compose.val.yaml <cmd>
+
+services:
+  monitor:
+    labels:
+      com.wtpy.validation.run: "${VAL_RUN_ID:-unset}"
+      com.wtpy.validation.role: "monitor"
+      com.wtpy.validation.isolated: "true"
+
+  datakit:
+    labels:
+      com.wtpy.validation.run: "${VAL_RUN_ID:-unset}"
+      com.wtpy.validation.role: "datakit"
+      com.wtpy.validation.isolated: "true"
+      com.wtpy.validation.no-real-order: "network-none"
+    network_mode: "none"
+
+  cta:
+    labels:
+      com.wtpy.validation.run: "${VAL_RUN_ID:-unset}"
+      com.wtpy.validation.role: "cta"
+      com.wtpy.validation.isolated: "true"
+      com.wtpy.validation.no-real-order: "network-none"
+    network_mode: "none"
+    depends_on:
+      datakit:
+        condition: service_started
+    # 仓库不自带可运行策略；验收用只读挂载提供最小策略（不进入生产镜像）
+    environment:
+      WTPY_STRATEGY_FILE: /opt/wtpy/validation-strategy/strategy.py
+      WTPY_STRATEGY_CLASS: ValStrategy
+    volumes:
+      - ./deploy/validation/mock/strategy:/opt/wtpy/validation-strategy:ro
+
+  val-sim:
+    image: ${WTPY_IMAGE:-wtpy:0.9.9.3-py314-val-local}
+    profiles: ["trading", "validation"]
+    init: true
+    user: "10001:10001"
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    network_mode: "none"
+    command: ["/opt/wtpy/src/deploy/validation/tools/fixed_data_sim.py"]
+    working_dir: /var/lib/wtpy/bt-sim
+    environment:
+      TZ: Asia/Shanghai
+      VAL_WORK_DIR: /var/lib/wtpy/bt-sim
+      VAL_SIM_CONTRACT: ${VAL_SIM_CONTRACT:-CFFEX.IF.HOT}
+      VAL_SIM_STIME: ${VAL_SIM_STIME:-201909100930}
+      VAL_SIM_ETIME: ${VAL_SIM_ETIME:-201909181500}
+      VAL_SIM_DATA_DIR: ${VAL_SIM_DATA_DIR:-/opt/wtpy/src/demos/storage}
+      VAL_SIM_COMMON_DIR: ${VAL_SIM_COMMON_DIR:-/opt/wtpy/src/demos/common}
+    volumes:
+      - bt-sim-data:/var/lib/wtpy/bt-sim
+    labels:
+      com.wtpy.validation.run: "${VAL_RUN_ID:-unset}"
+      com.wtpy.validation.role: "fixed-data-sim"
+      com.wtpy.validation.isolated: "true"
+      com.wtpy.validation.no-real-order: "mocker-no-counter"
+    restart: "no"
+    stop_grace_period: 30s
+
+volumes:
+  bt-sim-data:

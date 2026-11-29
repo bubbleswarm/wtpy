@@ -25,6 +25,12 @@ class WTSTickStruct(WTSStruct):
     '''
     C接口传递的tick数据结构
     '''
+    # 原生头文件用 #pragma pack(push, 8)：_layout_ = "ms" 显式声明 MSVC 布局契约，
+    # _pack_ = 8 声明打包值，两者都在 _fields_ 之前赋值，由 tests/abi 的 AST 守卫。
+    # 只声明 _pack_ 而不声明 _layout_ 会在 CPython 3.14 非 Windows 上发 DeprecationWarning，
+    # 3.19 起变为错误；显式声明不改变布局——这些结构本就与默认自然对齐一致。
+    _layout_ = "ms"
+    _pack_ = 8
     _fields_ = [("exchg", MAX_EXCHANGE_LENGTH),
                 ("code", MAX_INSTRUMENT_LENGTH),
                 ("price", c_double),
@@ -95,7 +101,6 @@ class WTSTickStruct(WTSStruct):
                 ("ask_qty_7", c_double),
                 ("ask_qty_8", c_double),
                 ("ask_qty_9", c_double)]
-    _pack_ = 8
 
     @property
     def fields(self) -> list:
@@ -231,6 +236,8 @@ class WTSBarStruct(WTSStruct):
     C接口传递的bar数据结构
     '''
     # @2IQ9d
+    _layout_ = "ms"
+    _pack_ = 8
     _fields_ = [("date", c_uint32),
                 ("reserve", c_uint32),
                 ("time", c_uint64),
@@ -243,7 +250,6 @@ class WTSBarStruct(WTSStruct):
                 ("vol", c_double),
                 ("hold", c_double),
                 ("diff", c_double)]
-    _pack_ = 8
 
     def to_tuple(self, flag:int=0) -> tuple:
         '''
@@ -274,6 +280,8 @@ class WTSTransStruct(WTSStruct):
     '''
     C接口传递的逐笔成交数据结构
     '''
+    _layout_ = "ms"
+    _pack_ = 8
     _fields_ = [("exchg", MAX_EXCHANGE_LENGTH),
                 ("code", MAX_INSTRUMENT_LENGTH),
 
@@ -282,14 +290,13 @@ class WTSTransStruct(WTSStruct):
                 ("action_time", c_uint32),
 
                 ("index", c_int64),
-                ("ttype", c_int32),
-                ("side", c_int32),
+                ("ttype", c_uint32),
+                ("side", c_uint32),
 
                 ("price", c_double),
                 ("volume", c_uint32),
                 ("askorder", c_int64),
                 ("bidorder", c_int64)]
-    _pack_ = 8
 
     def to_tuple(self) -> tuple:
         return (
@@ -312,6 +319,8 @@ class WTSOrdQueStruct(WTSStruct):
     '''
     C接口传递的委托队列数据结构
     '''
+    _layout_ = "ms"
+    _pack_ = 8
     _fields_ = [("exchg", MAX_EXCHANGE_LENGTH),
                 ("code", MAX_INSTRUMENT_LENGTH),
 
@@ -319,12 +328,11 @@ class WTSOrdQueStruct(WTSStruct):
                 ("action_date", c_uint32),
                 ("action_time", c_uint32),
 
-                ("side", c_int32),
+                ("side", c_uint32),
                 ("price", c_double),
                 ("order_items", c_uint32),
                 ("qsize", c_uint32),
                 ("volumes", c_uint32*50)]
-    _pack_ = 8
 
     def to_tuple(self) -> tuple:
         return (
@@ -338,12 +346,14 @@ class WTSOrdQueStruct(WTSStruct):
                 self.price,
                 self.order_items,
                 self.qsize
-            ) + tuple(self.bidorder)
+            ) + tuple(self.volumes)
 
 class WTSOrdDtlStruct(WTSStruct):
     '''
     C接口传递的委托明细数据结构
     '''
+    _layout_ = "ms"
+    _pack_ = 8
     _fields_ = [("exchg", MAX_EXCHANGE_LENGTH),
                 ("code", MAX_INSTRUMENT_LENGTH),
 
@@ -356,7 +366,6 @@ class WTSOrdDtlStruct(WTSStruct):
                 ("volume", c_uint32),
                 ("side", c_uint32),
                 ("otype", c_uint32)]
-    _pack_ = 8
 
     def to_tuple(self) -> tuple:
         return (

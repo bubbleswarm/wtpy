@@ -1,0 +1,15 @@
+parsers:
+-   active: false
+    id: parser1
+    module: ParserUDP
+    bport: 9001
+    sport: 3997
+    host: 127.0.0.1
+    filter: ''
+
+-   active: true
+    id: parser0
+    module: ParserShm
+    path: /var/lib/wtpy/run/exchange.membin
+    gpsize: 1000
+    check_span: 2

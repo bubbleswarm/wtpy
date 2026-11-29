@@ -1,0 +1,27 @@
+Traceback (most recent call last):
+  File "D:\code\wtpy\deploy\validation\tools\tabby_exec.py", line 105, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "D:\code\wtpy\deploy\validation\tools\tabby_exec.py", line 91, in main
+    res = cli.rpc("tools/call", {"name": "exec_command", "arguments": {
+        "sessionId": args.session, "command": command,
+        "waitForOutput": True, "timeout": args.timeout}})
+  File "D:\code\wtpy\deploy\validation\tools\tabby_exec.py", line 63, in rpc
+    return self.post(payload, expect_response=not notify)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\code\wtpy\deploy\validation\tools\tabby_exec.py", line 49, in post
+    raw = resp.read()
+  File "C:\Python314\Lib\http\client.py", line 478, in read
+    return self._read_chunked(amt)
+           ~~~~~~~~~~~~~~~~~~^^^^^
+  File "C:\Python314\Lib\http\client.py", line 602, in _read_chunked
+    while (chunk_left := self._get_chunk_left()) is not None:
+                         ~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Python314\Lib\http\client.py", line 584, in _get_chunk_left
+    chunk_left = self._read_next_chunk_size()
+  File "C:\Python314\Lib\http\client.py", line 544, in _read_next_chunk_size
+    line = self.fp.readline(_MAXLINE + 1)
+  File "C:\Python314\Lib\socket.py", line 729, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+TimeoutError: timed out

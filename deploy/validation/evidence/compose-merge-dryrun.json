@@ -1,0 +1,373 @@
+{
+  "name": "wtpy-valdry",
+  "networks": {
+    "default": {
+      "name": "wtpy-valdry_default",
+      "ipam": {}
+    }
+  },
+  "services": {
+    "cta": {
+      "profiles": [
+        "trading"
+      ],
+      "build": {
+        "context": "D:\\code\\wtpy",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "BASE_IMAGE": "python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d",
+          "WTPY_REVISION": "val",
+          "WTPY_VERSION": "0.9.9.3"
+        }
+      },
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "/opt/wtpy/src/deploy/docker/run_cta.py"
+      ],
+      "depends_on": {
+        "datakit": {
+          "condition": "service_started",
+          "required": true
+        }
+      },
+      "entrypoint": null,
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "WTPY_COMMON_DIR": "/etc/wtpy/common",
+        "WTPY_CTA_CONFIG": "/etc/wtpy/cta/config.yaml",
+        "WTPY_CTA_GENERATED_DIR": "/var/lib/wtpy/cta/generated",
+        "WTPY_CTA_LOG_CONFIG": "/etc/wtpy/cta/logcfg.yaml",
+        "WTPY_STRATEGY_CLASS": "MyStrategy",
+        "WTPY_STRATEGY_FILE": "/opt/wtpy/strategy/strategy.py",
+        "WTPY_STRATEGY_KWARGS": "{}"
+      },
+      "image": "wtpy:0.9.9.3-py314-dry",
+      "init": true,
+      "labels": {
+        "com.wtpy.validation.isolated": "true",
+        "com.wtpy.validation.no-real-order": "network-none",
+        "com.wtpy.validation.role": "cta",
+        "com.wtpy.validation.run": "unset"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "5",
+          "max-size": "50m"
+        }
+      },
+      "network_mode": "none",
+      "restart": "no",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "stop_grace_period": "1m0s",
+      "user": "10001:10001",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "D:\\code\\wtpy\\deploy\\docker\\config",
+          "target": "/etc/wtpy",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "D:\\code\\wtpy\\demos\\common",
+          "target": "/etc/wtpy/common",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "D:\\code\\wtpy\\deploy\\docker\\strategy",
+          "target": "/opt/wtpy/strategy",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "volume",
+          "source": "cta-data",
+          "target": "/var/lib/wtpy/cta",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "runtime-data",
+          "target": "/var/lib/wtpy/run",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "market-data",
+          "target": "/var/lib/wtpy/storage",
+          "volume": {}
+        }
+      ],
+      "working_dir": "/var/lib/wtpy/cta"
+    },
+    "datakit": {
+      "profiles": [
+        "trading"
+      ],
+      "build": {
+        "context": "D:\\code\\wtpy",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "BASE_IMAGE": "python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d",
+          "WTPY_REVISION": "val",
+          "WTPY_VERSION": "0.9.9.3"
+        }
+      },
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "/opt/wtpy/src/deploy/docker/run_datakit.py"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "WTPY_DATAKIT_CONFIG": "/etc/wtpy/datakit/dtcfg.yaml",
+        "WTPY_DATAKIT_LOG_CONFIG": "/etc/wtpy/datakit/logcfgdt.yaml"
+      },
+      "image": "wtpy:0.9.9.3-py314-dry",
+      "init": true,
+      "labels": {
+        "com.wtpy.validation.isolated": "true",
+        "com.wtpy.validation.no-real-order": "network-none",
+        "com.wtpy.validation.role": "datakit",
+        "com.wtpy.validation.run": "unset"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "5",
+          "max-size": "50m"
+        }
+      },
+      "network_mode": "none",
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "stop_grace_period": "30s",
+      "user": "10001:10001",
+      "volumes": [
+        {
+          "type": "bind",
+          "source": "D:\\code\\wtpy\\deploy\\docker\\config",
+          "target": "/etc/wtpy",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "bind",
+          "source": "D:\\code\\wtpy\\demos\\common",
+          "target": "/etc/wtpy/common",
+          "read_only": true,
+          "bind": {}
+        },
+        {
+          "type": "volume",
+          "source": "datakit-data",
+          "target": "/var/lib/wtpy/datakit",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "runtime-data",
+          "target": "/var/lib/wtpy/run",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "market-data",
+          "target": "/var/lib/wtpy/storage",
+          "volume": {}
+        }
+      ],
+      "working_dir": "/var/lib/wtpy/datakit"
+    },
+    "monitor": {
+      "build": {
+        "context": "D:\\code\\wtpy",
+        "dockerfile": "Dockerfile",
+        "args": {
+          "BASE_IMAGE": "python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d",
+          "WTPY_REVISION": "val",
+          "WTPY_VERSION": "0.9.9.3"
+        }
+      },
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "/opt/wtpy/src/deploy/docker/run_monitor.py"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "WTPY_MONITOR_PORT": "8080",
+        "WTPY_MONITOR_TOKEN": ""
+      },
+      "healthcheck": {
+        "test": [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/hasbt', timeout=3).read()"
+        ],
+        "timeout": "5s",
+        "interval": "15s",
+        "retries": 4,
+        "start_period": "20s"
+      },
+      "image": "wtpy:0.9.9.3-py314-dry",
+      "init": true,
+      "labels": {
+        "com.wtpy.validation.isolated": "true",
+        "com.wtpy.validation.role": "monitor",
+        "com.wtpy.validation.run": "unset"
+      },
+      "logging": {
+        "driver": "json-file",
+        "options": {
+          "max-file": "5",
+          "max-size": "50m"
+        }
+      },
+      "networks": {
+        "default": null
+      },
+      "ports": [
+        {
+          "mode": "ingress",
+          "host_ip": "127.0.0.1",
+          "target": 8080,
+          "published": "18099",
+          "protocol": "tcp"
+        }
+      ],
+      "restart": "unless-stopped",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "stop_grace_period": "20s",
+      "user": "10001:10001",
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "monitor-data",
+          "target": "/var/lib/wtpy/monitor",
+          "volume": {}
+        },
+        {
+          "type": "volume",
+          "source": "monitor-deploy",
+          "target": "/var/lib/wtpy/deploy",
+          "volume": {}
+        }
+      ],
+      "working_dir": "/var/lib/wtpy/monitor"
+    },
+    "val-sim": {
+      "profiles": [
+        "trading",
+        "validation"
+      ],
+      "cap_drop": [
+        "ALL"
+      ],
+      "command": [
+        "/opt/wtpy/src/deploy/validation/tools/fixed_data_sim.py"
+      ],
+      "entrypoint": null,
+      "environment": {
+        "TZ": "Asia/Shanghai",
+        "VAL_SIM_COMMON_DIR": "/opt/wtpy/src/demos/common",
+        "VAL_SIM_CONTRACT": "CFFEX.IF.HOT",
+        "VAL_SIM_DATA_DIR": "/opt/wtpy/src/demos/storage",
+        "VAL_SIM_ETIME": "201909181500",
+        "VAL_SIM_STIME": "201909100930",
+        "VAL_WORK_DIR": "/var/lib/wtpy/bt-sim"
+      },
+      "image": "wtpy:0.9.9.3-py314-dry",
+      "init": true,
+      "labels": {
+        "com.wtpy.validation.isolated": "true",
+        "com.wtpy.validation.no-real-order": "mocker-no-counter",
+        "com.wtpy.validation.role": "fixed-data-sim",
+        "com.wtpy.validation.run": "unset"
+      },
+      "network_mode": "none",
+      "restart": "no",
+      "security_opt": [
+        "no-new-privileges:true"
+      ],
+      "stop_grace_period": "30s",
+      "user": "10001:10001",
+      "volumes": [
+        {
+          "type": "volume",
+          "source": "bt-sim-data",
+          "target": "/var/lib/wtpy/bt-sim",
+          "volume": {}
+        }
+      ],
+      "working_dir": "/var/lib/wtpy/bt-sim"
+    }
+  },
+  "volumes": {
+    "bt-sim-data": {
+      "name": "wtpy-valdry_bt-sim-data"
+    },
+    "cta-data": {
+      "name": "wtpy-valdry_cta-data"
+    },
+    "datakit-data": {
+      "name": "wtpy-valdry_datakit-data"
+    },
+    "market-data": {
+      "name": "wtpy-valdry_market-data"
+    },
+    "monitor-data": {
+      "name": "wtpy-valdry_monitor-data"
+    },
+    "monitor-deploy": {
+      "name": "wtpy-valdry_monitor-deploy"
+    },
+    "runtime-data": {
+      "name": "wtpy-valdry_runtime-data"
+    }
+  },
+  "x-wtpy-common": {
+    "build": {
+      "args": {
+        "BASE_IMAGE": "python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d",
+        "WTPY_REVISION": "val",
+        "WTPY_VERSION": "0.9.9.3"
+      },
+      "context": ".",
+      "dockerfile": "Dockerfile"
+    },
+    "cap_drop": [
+      "ALL"
+    ],
+    "image": "wtpy:0.9.9.3-py314-dry",
+    "init": true,
+    "logging": {
+      "driver": "json-file",
+      "options": {
+        "max-file": "5",
+        "max-size": "50m"
+      }
+    },
+    "security_opt": [
+      "no-new-privileges:true"
+    ],
+    "user": "10001:10001"
+  }
+}

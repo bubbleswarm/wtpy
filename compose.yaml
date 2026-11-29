@@ -1,0 +1,104 @@
+name: wtpy
+
+x-wtpy-common: &wtpy-common
+  image: ${WTPY_IMAGE:-wtpy:0.9.9.3-py314}
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      BASE_IMAGE: ${WTPY_BASE_IMAGE:-python:3.14-slim-bookworm@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d}
+      WTPY_VERSION: ${WTPY_VERSION:-0.9.9.3}
+      WTPY_REVISION: ${WTPY_REVISION:-local}
+  init: true
+  user: "10001:10001"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: 50m
+      max-file: "5"
+
+services:
+  monitor:
+    <<: *wtpy-common
+    command: ["/opt/wtpy/src/deploy/docker/run_monitor.py"]
+    working_dir: /var/lib/wtpy/monitor
+    environment:
+      TZ: Asia/Shanghai
+      WTPY_MONITOR_PORT: "8080"
+      WTPY_MONITOR_TOKEN: ${WTPY_MONITOR_TOKEN:-}
+    ports:
+      - "127.0.0.1:${WTPY_MONITOR_HOST_PORT:-8099}:8080"
+    volumes:
+      - monitor-data:/var/lib/wtpy/monitor
+      - monitor-deploy:/var/lib/wtpy/deploy
+    restart: unless-stopped
+    stop_grace_period: 20s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/hasbt', timeout=3).read()"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+      start_period: 20s
+
+  datakit:
+    <<: *wtpy-common
+    profiles: ["trading"]
+    command: ["/opt/wtpy/src/deploy/docker/run_datakit.py"]
+    working_dir: /var/lib/wtpy/datakit
+    environment:
+      TZ: Asia/Shanghai
+      WTPY_DATAKIT_CONFIG: /etc/wtpy/datakit/dtcfg.yaml
+      WTPY_DATAKIT_LOG_CONFIG: /etc/wtpy/datakit/logcfgdt.yaml
+    volumes:
+      # Sibling mounts only: a mount nested inside another read-only bind mount
+      # cannot be created by runc (mkdirat on the read-only parent), so the
+      # config subdirectory and demos/common are mounted side by side under the
+      # image-created /etc/wtpy directory.
+      - ./deploy/docker/config/datakit:/etc/wtpy/datakit:ro
+      - ./demos/common:/etc/wtpy/common:ro
+      - datakit-data:/var/lib/wtpy/datakit
+      - runtime-data:/var/lib/wtpy/run
+      - market-data:/var/lib/wtpy/storage
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+  cta:
+    <<: *wtpy-common
+    profiles: ["trading"]
+    command: ["/opt/wtpy/src/deploy/docker/run_cta.py"]
+    working_dir: /var/lib/wtpy/cta
+    environment:
+      TZ: Asia/Shanghai
+      WTPY_COMMON_DIR: /etc/wtpy/common
+      WTPY_CTA_CONFIG: /etc/wtpy/cta/config.yaml
+      WTPY_CTA_LOG_CONFIG: /etc/wtpy/cta/logcfg.yaml
+      WTPY_CTA_GENERATED_DIR: /var/lib/wtpy/cta/generated
+      WTPY_STRATEGY_FILE: ${WTPY_STRATEGY_FILE:-/opt/wtpy/strategy/strategy.py}
+      WTPY_STRATEGY_CLASS: ${WTPY_STRATEGY_CLASS:-MyStrategy}
+      WTPY_STRATEGY_KWARGS: ${WTPY_STRATEGY_KWARGS:-{}}
+    depends_on:
+      datakit:
+        condition: service_started
+    volumes:
+      # Sibling mounts only, see the datakit note: never nest a mount inside a
+      # read-only bind mount.
+      - ./deploy/docker/config/cta:/etc/wtpy/cta:ro
+      - ./demos/common:/etc/wtpy/common:ro
+      - ./deploy/docker/strategy:/opt/wtpy/strategy:ro
+      - cta-data:/var/lib/wtpy/cta
+      - runtime-data:/var/lib/wtpy/run
+      - market-data:/var/lib/wtpy/storage
+    restart: "no"
+    stop_grace_period: 60s
+
+volumes:
+  monitor-data:
+  monitor-deploy:
+  datakit-data:
+  cta-data:
+  runtime-data:
+  market-data:

@@ -1,0 +1,188 @@
+host: Linux 6.6.87.2-microsoft-standard-WSL2 x86_64
+glibc: ldd (Ubuntu GLIBC 2.39-0ubuntu8.9) 2.39
+python: 3.12.3
+dir: /mnt/d/code/wtpy/wtpy/wrapper/linux
+
+== libCTPLoader.so
+   size: 842224
+   sha256: fe906ed55e3a814b6ada2edeb26f110d8a11a97c82a087543d9b44b218b2bd6c
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 768
+   dlopen: ok 
+
+== libCTPOptLoader.so
+   size: 797168
+   sha256: 82615974d16818e5b0b5262308c3c446ee3aa0170144ebec23c756362adc70b2
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 767
+   dlopen: ok 
+
+== libTraderDumper.so
+   size: 903736
+   sha256: ce01593e3fb34e98133b78f4521d22361d6dc7e25e7ec448da54dae866eb9028
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 1202
+   dlopen: ok 
+
+== libWtBtPorter.so
+   size: 2235640
+   sha256: bdf93ddf909e73640a863efa2893f0323d547880cd4a1bc258b240c5631d854f
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 2568
+   dlopen: ok 
+
+== libWtDataStorage.so
+   size: 1547704
+   sha256: 8b2e6afb98fa5795b85dc8932dc143c7d0904d95e10b35033ce76b95b8221d87
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 959
+   dlopen: ok 
+
+== libWtDataStorageAD.so
+   size: 438896
+   sha256: e193968a9afe807ac72d52ddf11b0e336d96c4afbf23bc2e7cf1b7e3d43c944a
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 211
+   dlopen: ok 
+
+== libWtDtHelper.so
+   size: 778984
+   sha256: e9888795e3a0ed845eaa3a463c833f67e97e534b9330cea189e58f01208868aa
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 458
+   dlopen: ok 
+
+== libWtDtPorter.so
+   size: 1425920
+   sha256: 5361fedef0518d1e09cff0a6a625b8e83f79b073f4066a57c5ce74c9dbafa599
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 2134
+   dlopen: ok 
+
+== libWtDtServo.so
+   size: 1276952
+   sha256: ecb804c83753f0046e5828a7a08a451cfc30d26d9a1cb51c59896f1981e939e0
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 1288
+   dlopen: ok 
+
+== libWtExecMon.so
+   size: 2139936
+   sha256: 0313299ea2e6cc49b78e4240de3eb79c8a10d544e10547132c62c873244334aa
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 3345
+   dlopen: ok 
+
+== libWtMsgQue.so
+   size: 487432
+   sha256: 2646d2249ee1dfcae1baedc0ee029bd04747ba700f0562e35ac50f0ae5fef237
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 567
+   dlopen: ok 
+
+== libWtPorter.so
+   size: 2904224
+   sha256: 17d13e57fcdcdbd48dc19879a6c14942656c2691535055afcc6690aca9528057
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 4239
+   dlopen: ok 
+
+== libWtRiskMonFact.so
+   size: 80800
+   sha256: 7b319c879571f618eace3f253babe7cf9f02feb860ef2b144a29858cae6bd912
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 21
+   dlopen: ok 
+
+== get_version()
+   libCTPLoader.so: (not exported)
+   libCTPOptLoader.so: (not exported)
+   libTraderDumper.so: (not exported)
+   libWtBtPorter.so: UNIX v0.9.9 Build@Dec 31 2023 22:42:33
+   libWtDataStorage.so: (not exported)
+   libWtDataStorageAD.so: (not exported)
+   libWtDtHelper.so: (not exported)
+   libWtDtPorter.so: UNIX v0.9.9 Build@Dec 31 2023 22:45:55
+   libWtDtServo.so: UNIX v0.9.9 Build@Dec 31 2023 22:42:46
+   libWtExecMon.so: UNIX v0.9.9 Build@Dec 31 2023 22:47:56
+   libWtMsgQue.so: (not exported)
+   libWtPorter.so: UNIX v0.9.9 Build@Dec 31 2023 22:48:20
+   libWtRiskMonFact.so: (not exported)
+
+== C entry points: libWtPorter.so
+ACTION_NAMES
+CMP_ALG_NAMES
+DEFAULT_HOLIDAY_TPL
+DYN_PATTERN
+FLTACT_NAMEs
+__bss_start
+_edata
+_end
+_fini
+_init
+boost_asio_detail_posix_thread_function
+config_porter
+create_cta_context
+create_ext_executer
+create_ext_parser
+create_hft_context
+create_sel_context
+cta_add_chart_mark
+cta_add_index_baseline
+cta_enter_long
+
+== C entry points: libWtBtPorter.so
+ACTION_NAMES
+CMP_ALG_NAMES
+DEFAULT_HOLIDAY_TPL
+DYN_PATTERN
+ERR_getErrorString
+FSE_NCountWriteBound
+FSE_buildCTable
+FSE_buildCTable_raw
+FSE_buildCTable_rle
+FSE_buildCTable_wksp
+FSE_buildDTable
+FSE_buildDTable_raw
+FSE_buildDTable_rle
+FSE_compress
+FSE_compress2
+FSE_compressBound
+FSE_compress_usingCTable
+FSE_compress_wksp
+FSE_createCTable
+FSE_createDTable
+
+== C entry points: libWtDtPorter.so
+DEFAULT_HOLIDAY_TPL
+DYN_PATTERN
+WEIGHT_ALGS
+__bss_start
+_edata
+_end
+_fini
+_init
+create_ext_dumper
+create_ext_parser
+get_version
+initialize
+parser_push_quote
+register_extended_dumper
+register_extended_hftdata_dumper
+register_parser_callbacks
+start
+write_log
+

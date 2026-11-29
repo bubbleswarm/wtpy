@@ -125,7 +125,7 @@ class DHTushare(BaseDataHelper):
                 stocks[sInfo["exchg"]][code] = sInfo
 
         logging.info(f"Writing code list into file {filename}...")
-        f = open(filename, 'w')
+        f = open(filename, 'w', encoding='utf-8')
         f.write(json.dumps(stocks, sort_keys=True, indent=4, ensure_ascii=False))
         f.close()
 
@@ -164,7 +164,7 @@ class DHTushare(BaseDataHelper):
                     pre_factor = item["factor"]
 
         logging.info(f"Writing adjust factors into file {filename}...")
-        f = open(filename, 'w+')
+        f = open(filename, 'w+', encoding='utf-8')
         f.write(json.dumps(stocks, sort_keys=True, indent=4, ensure_ascii=False))
         f.close()
 

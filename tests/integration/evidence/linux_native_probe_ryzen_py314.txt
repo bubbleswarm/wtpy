@@ -1,0 +1,124 @@
+linux native probe -- ryzen host, real CPython 3.14.10
+source: reported by agent ryzen-deployment (2026-11-29), isolated run
+host: Linux x86_64 (ryzen), binutils installed inside the conda prefix
+python: 3.14.10 (conda-forge, /home/ubuntu/wt-validation/py314/bin/python3.14)
+dir: /home/ubuntu/wtpy/wtpy/wrapper/linux (read-only, not copied, not modified)
+method: ldd / readelf --version-info / nm -D --defined-only / ctypes.CDLL(get_version)
+sha256 values below are the 16-hex prefixes reported by the peer; the full digests
+are recorded in linux_native_probe_wsl2.txt and are compared by
+test_ryzen_probe_crosscheck.py.
+
+== libCTPLoader.so
+   size: 842224
+   sha256: fe906ed55e3a814b
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 768
+   dlopen: ok (Python 3.14.10)
+
+== libCTPOptLoader.so
+   size: 797168
+   sha256: 82615974d16818e5
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 767
+   dlopen: ok (Python 3.14.10)
+
+== libTraderDumper.so
+   size: 903736
+   sha256: ce01593e3fb34e98
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 1202
+   dlopen: ok (Python 3.14.10)
+
+== libWtBtPorter.so
+   size: 2235640
+   sha256: bdf93ddf909e7364
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 2568
+   dlopen: ok (Python 3.14.10)
+   get_version: UNIX v0.9.9 Build@Dec 31 2023 22:42:33
+
+== libWtDataStorage.so
+   size: 1547704
+   sha256: 8b2e6afb98fa5795
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 959
+   dlopen: ok (Python 3.14.10)
+
+== libWtDataStorageAD.so
+   size: 438896
+   sha256: e193968a9afe807a
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 211
+   dlopen: ok (Python 3.14.10)
+
+== libWtDtHelper.so
+   size: 778984
+   sha256: e9888795e3a0ed84
+   ldd_missing: none
+   glibc_needed_max: 2.14
+   exported_symbols: 458
+   dlopen: ok (Python 3.14.10)
+
+== libWtDtPorter.so
+   size: 1425920
+   sha256: 5361fedef0518d1e
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 2134
+   dlopen: ok (Python 3.14.10)
+   get_version: UNIX v0.9.9 Build@Dec 31 2023 22:45:55
+
+== libWtDtServo.so
+   size: 1276952
+   sha256: ecb804c83753f004
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 1288
+   dlopen: ok (Python 3.14.10)
+   get_version: UNIX v0.9.9 Build@Dec 31 2023 22:42:46
+
+== libWtExecMon.so
+   size: 2139936
+   sha256: 0313299ea2e6cc49
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 3345
+   dlopen: ok (Python 3.14.10)
+   get_version: UNIX v0.9.9 Build@Dec 31 2023 22:47:56
+
+== libWtMsgQue.so
+   size: 487432
+   sha256: 2646d2249ee1dfca
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 567
+   dlopen: ok (Python 3.14.10)
+
+== libWtPorter.so
+   size: 2904224
+   sha256: 17d13e57fcdcdbd4
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 4239
+   dlopen: ok (Python 3.14.10)
+   get_version: UNIX v0.9.9 Build@Dec 31 2023 22:48:20
+
+== libWtRiskMonFact.so
+   size: 80800
+   sha256: 7b319c879571f618
+   ldd_missing: none
+   glibc_needed_max: 2.17
+   exported_symbols: 21
+   dlopen: ok (Python 3.14.10)
+
+RESULT: PASS (peer reported RC=0)
+limits: no `import wtpy`, no engine instantiation, no backtest. Those need the
+Docker daemon (blocked by permissions) or a further isolated run.
+note: libWtPorter.so does NOT export get_last_error; a probe that calls it
+unconditionally fails (peer's first script did). get_version alone is safe.
