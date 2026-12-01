@@ -1,0 +1,16 @@
+{
+  "fixture": "f10_attachment_index_sample",
+  "schema": "eltdx.f10.attachment.v1",
+  "synthetic": true,
+  "note": "人工构造的附件索引样本；文件内容不入库，只保存 SHA-256、相对路径、字节数和媒体类型。",
+  "records": [
+    {
+      "sha256": "5f2c1b9a4e6d8c0b3a7f5e2d1c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b",
+      "rel_path": "attachments/5f/5f2c1b9a4e6d8c0b3a7f5e2d1c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b.pdf",
+      "bytes": 102400,
+      "media_type": "application/pdf",
+      "security": "SSE.600000",
+      "source_url": "https://example.invalid/announcement/1.pdf"
+    }
+  ]
+}

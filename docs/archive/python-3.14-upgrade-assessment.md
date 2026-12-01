@@ -133,10 +133,10 @@
 
 ### 3.1 当前声明为什么必须改 —— 确定改造
 
-- [requirements.txt:1–11](../requirements.txt#L1-L11) 与 [setup.py:24–36](../setup.py#L24-L36) 重复声明依赖，并把 pandas 固定为 1.3.5；[deploy/docker/constraints.txt:1–2](../deploy/docker/constraints.txt#L1-L2) 又固定 NumPy 1.23.5、pandas 1.3.5，[constraints.txt:27](../deploy/docker/constraints.txt#L27) 固定 websockets 10.4。
+- [requirements.txt:1–11](../../requirements.txt#L1-L11) 与 [setup.py:24–36](../../setup.py#L24-L36) 重复声明依赖，并把 pandas 固定为 1.3.5；[deploy/docker/constraints.txt:1–2](../../deploy/docker/constraints.txt#L1-L2) 又固定 NumPy 1.23.5、pandas 1.3.5，[constraints.txt:27](../../deploy/docker/constraints.txt#L27) 固定 websockets 10.4。
 - PyPI 的 [pandas 1.3.5](https://pypi.org/pypi/pandas/1.3.5/json)、[NumPy 1.23.5](https://pypi.org/pypi/numpy/1.23.5/json)、[websockets 10.4](https://pypi.org/pypi/websockets/10.4/json) 文件清单均没有 `cp314` wheel。前两者不能在 3.14 上沿用现成二进制制品；websockets 10.4 另有 `py3-none-any` 纯 Python wheel，所以不能仅凭缺少 cp314 就断言其完全无法安装，但它过旧且未经过本项目的 3.14 验证。本项目不应把老版本源码就地编译作为首选升级路径。
-- [setup.py:20](../setup.py#L20) 的 `python_requires='>=3.8.0'` 与“全部直接依赖最新版”不再一致。最新版 NumPy 2.5.5 要求 Python ≥3.12，因此核心包若采用本报告的最新版组合，建议把下界改为 **≥3.12** 并增加 3.14 classifier；若项目明确只支持 3.14，也可直接声明 **≥3.14**。选择 ≥3.12 意味着 3.12/3.13 也必须进入 CI；若必须继续支持 3.8–3.11，应另维护兼容分支/依赖集合，不能用同一份无约束声明掩盖差异。
-- [setup.py:39–41](../setup.py#L39-L41) 的 extras 为空，使 datahelper 的可选依赖边界没有进入包元数据；应与 C3 一起设计，而不是把所有数据源 SDK 塞入核心依赖。
+- [setup.py:20](../../setup.py#L20) 的 `python_requires='>=3.8.0'` 与“全部直接依赖最新版”不再一致。最新版 NumPy 2.5.5 要求 Python ≥3.12，因此核心包若采用本报告的最新版组合，建议把下界改为 **≥3.12** 并增加 3.14 classifier；若项目明确只支持 3.14，也可直接声明 **≥3.14**。选择 ≥3.12 意味着 3.12/3.13 也必须进入 CI；若必须继续支持 3.8–3.11，应另维护兼容分支/依赖集合，不能用同一份无约束声明掩盖差异。
+- [setup.py:39–41](../../setup.py#L39-L41) 的 extras 为空，使 datahelper 的可选依赖边界没有进入包元数据；应与 C3 一起设计，而不是把所有数据源 SDK 塞入核心依赖。
 
 ### 3.2 评估日观察到的直接依赖最新版
 
@@ -158,7 +158,7 @@
 
 补充事实：
 
-- [FastAPI 0.165.0 元数据](https://pypi.org/pypi/fastapi/0.165.0/json) 要求 `starlette>=1.6.0`，而 [constraints.txt:13–18](../deploy/docker/constraints.txt#L13-L18) 固定 FastAPI 0.115.6、Starlette 0.41.3、Pydantic 2.10.4 等。不能只把 FastAPI 一行改成最新版；应重新解析 Starlette、Pydantic、pydantic-core、AnyIO、typing 扩展及新增依赖。
+- [FastAPI 0.165.0 元数据](https://pypi.org/pypi/fastapi/0.165.0/json) 要求 `starlette>=1.6.0`，而 [constraints.txt:13–18](../../deploy/docker/constraints.txt#L13-L18) 固定 FastAPI 0.115.6、Starlette 0.41.3、Pydantic 2.10.4 等。不能只把 FastAPI 一行改成最新版；应重新解析 Starlette、Pydantic、pydantic-core、AnyIO、typing 扩展及新增依赖。
 - [DEAP 1.4.4 元数据](https://pypi.org/pypi/deap/1.4.4/json) 新增 `moocore`。[moocore 0.3.2](https://pypi.org/pypi/moocore/0.3.2/json) 提供 `cp310-abi3` wheel，而非 `py3-none-any`；应把它写入**重新生成的传递依赖锁**，不要误加为 wtpy 的直接依赖。
 - NumPy 2.5.0 官方[发布说明](https://numpy.org/doc/stable/release/2.5.0-notes.html)写明支持 Python 3.12–3.14，并包含大量过期弃用项；因此 NumPy 升级不能只做导入测试。
 - websockets 官方[changelog](https://websockets.readthedocs.io/en/stable/project/changelog.html)在 16.0 记录“Validated compatibility with Python 3.14”；14.0 起默认启用新 asyncio 实现。当前 PushSvr 没有直接导入 websockets，但 Uvicorn 的 WebSocket 驱动仍需做集成回归。
@@ -169,32 +169,32 @@
 
 **确定改造：**
 
-- [Dockerfile:2–3](../Dockerfile#L2-L3) 默认是 `python:3.10-slim-bookworm@sha256:…`；[compose.yaml:3–11](../compose.yaml#L3-L11) 的 `WTPY_BASE_IMAGE` 默认再次写死同一 3.10 镜像。两处必须同步改为选定的 Python 3.14 基础镜像，并在实施当天重新获取、验证新 digest；**不得沿用 3.10 digest，也不在本报告中臆造 3.14 digest**。
+- [Dockerfile:2–3](../../Dockerfile#L2-L3) 默认是 `python:3.10-slim-bookworm@sha256:…`；[compose.yaml:3–11](../../compose.yaml#L3-L11) 的 `WTPY_BASE_IMAGE` 默认再次写死同一 3.10 镜像。两处必须同步改为选定的 Python 3.14 基础镜像，并在实施当天重新获取、验证新 digest；**不得沿用 3.10 digest，也不在本报告中臆造 3.14 digest**。
 
   > **更新（2026-11-29）**：实施阶段已选用 `python:3.14-slim-bookworm`（digest `e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d`，对应 3.14.10），
   > `Dockerfile` 与 `compose.yaml` 两处已同步，镜像 tag `wtpy:0.9.9.3-py314`；构建工具链升至 pip 26.3 / setuptools 84.2.1 / wheel 0.48.0。
   > **镜像尚未在本机构建与运行**，本条状态是"改造完成、验证未完成"。
-- [Dockerfile:14](../Dockerfile#L14) 固定 pip 24.3.1、setuptools 75.6.0、wheel 0.45.1。评估日 PyPI 最新版分别为 [pip 26.3](https://pypi.org/pypi/pip/26.3/json)、[setuptools 84.2.1](https://pypi.org/pypi/setuptools/84.2.1/json)、[wheel 0.48.0](https://pypi.org/pypi/wheel/0.48.0/json)。可在验证后升级，但同样应固定到已验证版本，而非浮动 latest。
-- [Dockerfile:19](../Dockerfile#L19) 已使用 constraint 并执行 `pip check`，应保留；需要增加干净 3.14 环境的实际解析证明。
-- [deploy/docker/README.md:7](../deploy/docker/README.md#L7) 仍描述 Python 3.10，实施时应同步文档。
+- [Dockerfile:14](../../Dockerfile#L14) 固定 pip 24.3.1、setuptools 75.6.0、wheel 0.45.1。评估日 PyPI 最新版分别为 [pip 26.3](https://pypi.org/pypi/pip/26.3/json)、[setuptools 84.2.1](https://pypi.org/pypi/setuptools/84.2.1/json)、[wheel 0.48.0](https://pypi.org/pypi/wheel/0.48.0/json)。可在验证后升级，但同样应固定到已验证版本，而非浮动 latest。
+- [Dockerfile:19](../../Dockerfile#L19) 已使用 constraint 并执行 `pip check`，应保留；需要增加干净 3.14 环境的实际解析证明。
+- [deploy/docker/README.md:7](../../deploy/docker/README.md#L7) 仍描述 Python 3.10，实施时应同步文档。
 
 **仅需回归：**
 
-- Compose 的 `init`、非 root 用户、`no-new-privileges`、`cap_drop`、日志轮转见 [compose.yaml:12–22](../compose.yaml#L12-L22)；monitor 健康检查见 [compose.yaml:40–45](../compose.yaml#L40-L45)；trading profiles 与共享卷见 [compose.yaml:47–90](../compose.yaml#L47-L90)。没有发现这些配置因 Python 3.14 必须改写，但必须用新镜像做启动、健康检查、停止和卷恢复测试。
-- [verify_runtime.py:15–24](../deploy/docker/verify_runtime.py#L15-L24) 检查打包资产，[verify_runtime.py:26–54](../deploy/docker/verify_runtime.py#L26-L54) 用 ldd 检查 SO，[verify_runtime.py:56–73](../deploy/docker/verify_runtime.py#L56-L73) 实例化四类引擎。这是有用的烟雾测试，但**没有覆盖 pandas 重采样、PushSvr 实际 WebSocket 推送、优化器子进程或真实 datahelper 下载**。
+- Compose 的 `init`、非 root 用户、`no-new-privileges`、`cap_drop`、日志轮转见 [compose.yaml:12–22](../../compose.yaml#L12-L22)；monitor 健康检查见 [compose.yaml:40–45](../../compose.yaml#L40-L45)；trading profiles 与共享卷见 [compose.yaml:47–90](../../compose.yaml#L47-L90)。没有发现这些配置因 Python 3.14 必须改写，但必须用新镜像做启动、健康检查、停止和卷恢复测试。
+- [verify_runtime.py:15–24](../../deploy/docker/verify_runtime.py#L15-L24) 检查打包资产，[verify_runtime.py:26–54](../../deploy/docker/verify_runtime.py#L26-L54) 用 ldd 检查 SO，[verify_runtime.py:56–73](../../deploy/docker/verify_runtime.py#L56-L73) 实例化四类引擎。这是有用的烟雾测试，但**没有覆盖 pandas 重采样、PushSvr 实际 WebSocket 推送、优化器子进程或真实 datahelper 下载**。
 
 ## 4. ctypes 原生 wrapper 与 WtCoreDefs/WtDataDefs
 
 ### 4.1 常规动态库与回调 —— 标准 3.14 下仅需回归
 
-- [PlatformHelper.py:18–37](../wtpy/wrapper/PlatformHelper.py#L18-L37) 按 Windows/Linux 和位数选择 DLL/SO；[WtWrapper.py:28–47](../wtpy/wrapper/WtWrapper.py#L28-L47) 与 [WtBtWrapper.py:28–47](../wtpy/wrapper/WtBtWrapper.py#L28-L47) 用 `cdll.LoadLibrary` 加载并设置部分 `restype/argtypes`。
+- [PlatformHelper.py:18–37](../../wtpy/wrapper/PlatformHelper.py#L18-L37) 按 Windows/Linux 和位数选择 DLL/SO；[WtWrapper.py:28–47](../../wtpy/wrapper/WtWrapper.py#L28-L47) 与 [WtBtWrapper.py:28–47](../../wtpy/wrapper/WtBtWrapper.py#L28-L47) 用 `cdll.LoadLibrary` 加载并设置部分 `restype/argtypes`。
 - 这些是原生 C ABI 边界，不是按 `cp314` 标签分发的普通 Python C 扩展；不能仅凭“没有 cp314 后缀”判断要重编，也不能仅凭“能 LoadLibrary”判断 ABI 正确。仍须核对目标 OS/CPU、C/C++ 编译器、结构布局、所有导出函数签名和回调生命周期。
-- 长期回调多数保存为实例属性，例如 [WtBtWrapper.py:394–402](../wtpy/wrapper/WtBtWrapper.py#L394-L402) 和 [WtWrapper.py:440–447](../wtpy/wrapper/WtWrapper.py#L440-L447)，已有显式保留引用。同步调用中临时创建的回调仍应验证原生侧是否确实同步、是否可能延迟调用。
+- 长期回调多数保存为实例属性，例如 [WtBtWrapper.py:394–402](../../wtpy/wrapper/WtBtWrapper.py#L394-L402) 和 [WtWrapper.py:440–447](../../wtpy/wrapper/WtWrapper.py#L440-L447)，已有显式保留引用。同步调用中临时创建的回调仍应验证原生侧是否确实同步、是否可能延迟调用。
 - Python 3.14 的 ctypes 已支持 free-threading，但这**不证明随包原生库及其回调在 3.14t 下线程安全**。首期建议限定标准 GIL 版本；3.14t 另立条件改造和专项压力测试。
 
 ### 4.2 `_pack_` / `_layout_` —— 条件改造，不能机械移动字段
 
-[WtCoreDefs.py:28–98](../wtpy/WtCoreDefs.py#L28-L98)、[WtCoreDefs.py:234–246](../wtpy/WtCoreDefs.py#L234-L246)、[WtCoreDefs.py:277–292](../wtpy/WtCoreDefs.py#L277-L292)、[WtCoreDefs.py:315–327](../wtpy/WtCoreDefs.py#L315-L327)、[WtCoreDefs.py:347–359](../wtpy/WtCoreDefs.py#L347-L359) 都把 `_pack_=8` 写在 `_fields_` 之后。
+[WtCoreDefs.py:28–98](../../wtpy/WtCoreDefs.py#L28-L98)、[WtCoreDefs.py:234–246](../../wtpy/WtCoreDefs.py#L234-L246)、[WtCoreDefs.py:277–292](../../wtpy/WtCoreDefs.py#L277-L292)、[WtCoreDefs.py:315–327](../../wtpy/WtCoreDefs.py#L315-L327)、[WtCoreDefs.py:347–359](../../wtpy/WtCoreDefs.py#L347-L359) 都把 `_pack_=8` 写在 `_fields_` 之后。
 
 > **更新（2026-11-29）**：这五处 `_pack_ = 8` 已全部移到 `_fields_` 赋值之前（WtCoreDefs.py:30/236/279/317/349），
 > 并由 `tests/integration/abi/test_mirror_types_are_fixed_width.py` 用 AST 守卫"必须在 `_fields_` 之前"以及"禁止 c_ulong 等平台相关类型"。
@@ -215,7 +215,7 @@ Python 3.14 官方 [ctypes 文档](https://docs.python.org/3.14/library/ctypes.h
 
 ### 4.3 NumPy 结构化 dtype —— 确定改造，发布阻断
 
-[WtDataDefs.py:10–34](../wtpy/WtDataDefs.py#L10-L34) 以列表形式创建结构化 dtype，未指定 `align=True` 或显式 offsets/itemsize。NumPy 官方[结构化数组文档](https://numpy.org/doc/stable/user/basics.rec.html#automatic-byte-offsets-and-alignment)说明：默认 `align=False` 会紧密排列字段；`align=True` 才按许多 C 编译器常用方式插入对齐填充，但仍不保证匹配任意 C 实现。
+[WtDataDefs.py:10–34](../../wtpy/WtDataDefs.py#L10-L34) 以列表形式创建结构化 dtype，未指定 `align=True` 或显式 offsets/itemsize。NumPy 官方[结构化数组文档](https://numpy.org/doc/stable/user/basics.rec.html#automatic-byte-offsets-and-alignment)说明：默认 `align=False` 会紧密排列字段；`align=True` 才按许多 C 编译器常用方式插入对齐填充，但仍不保证匹配任意 C 实现。
 
 本次轻量布局复核得到：
 
@@ -227,9 +227,9 @@ Python 3.14 官方 [ctypes 文档](https://docs.python.org/3.14/library/ctypes.h
 
 对应代码位置：
 
-- WTSTransStruct 字段在 [WtCoreDefs.py:277–291](../wtpy/WtCoreDefs.py#L277-L291)，dtype 在 [WtDataDefs.py:27–28](../wtpy/WtDataDefs.py#L27-L28)，直接按该 dtype 解释原生缓冲区在 [WtDataDefs.py:233–240](../wtpy/WtDataDefs.py#L233-L240)。
-- WTSOrdDtlStruct 字段在 [WtCoreDefs.py:347–358](../wtpy/WtCoreDefs.py#L347-L358)，dtype 在 [WtDataDefs.py:33–34](../wtpy/WtDataDefs.py#L33-L34)，使用点在 [WtDataDefs.py:281–288](../wtpy/WtDataDefs.py#L281-L288)。此外 ctypes 的 `index` 是 `c_uint64`，NumPy 是 `i8`， signedness 也应一致。
-- WTSOrdQueStruct 字段在 [WtCoreDefs.py:315–326](../wtpy/WtCoreDefs.py#L315-L326)，dtype 在 [WtDataDefs.py:30–31](../wtpy/WtDataDefs.py#L30-L31)，使用点在 [WtDataDefs.py:329–336](../wtpy/WtDataDefs.py#L329-L336)。除 `qsize` 宽度外，`side` 的 ctypes `c_int32` 与 NumPy `u4` 也不一致。
+- WTSTransStruct 字段在 [WtCoreDefs.py:277–291](../../wtpy/WtCoreDefs.py#L277-L291)，dtype 在 [WtDataDefs.py:27–28](../../wtpy/WtDataDefs.py#L27-L28)，直接按该 dtype 解释原生缓冲区在 [WtDataDefs.py:233–240](../../wtpy/WtDataDefs.py#L233-L240)。
+- WTSOrdDtlStruct 字段在 [WtCoreDefs.py:347–358](../../wtpy/WtCoreDefs.py#L347-L358)，dtype 在 [WtDataDefs.py:33–34](../../wtpy/WtDataDefs.py#L33-L34)，使用点在 [WtDataDefs.py:281–288](../../wtpy/WtDataDefs.py#L281-L288)。此外 ctypes 的 `index` 是 `c_uint64`，NumPy 是 `i8`， signedness 也应一致。
+- WTSOrdQueStruct 字段在 [WtCoreDefs.py:315–326](../../wtpy/WtCoreDefs.py#L315-L326)，dtype 在 [WtDataDefs.py:30–31](../../wtpy/WtDataDefs.py#L30-L31)，使用点在 [WtDataDefs.py:329–336](../../wtpy/WtDataDefs.py#L329-L336)。除 `qsize` 宽度外，`side` 的 ctypes `c_int32` 与 NumPy `u4` 也不一致。
 
 **建议修复方式**：不要仅猜 `align=True`。以经原生头文件确认的 ctypes 布局为准，为 NumPy dtype 显式给出 `names/formats/offsets/itemsize`，修正字段宽度与 signedness，并对所有结构断言：
 
@@ -249,9 +249,9 @@ Python 3.14 官方 [ctypes 文档](https://docs.python.org/3.14/library/ctypes.h
 
 ### 5.1 代码事实
 
-- [PushSvr.py:87–111](../wtpy/monitor/PushSvr.py#L87-L111) 注册异步 WebSocket 路由，同时启动运行 `self.loop` 的后台线程。
-- 后台线程在 [PushSvr.py:113–128](../wtpy/monitor/PushSvr.py#L113-L128) 调用同步 `broadcast`。
-- `broadcast` 在 [PushSvr.py:50–73](../wtpy/monitor/PushSvr.py#L50-L73) 调用 `asyncio.get_event_loop()`；若没有 loop，就创建并设置一个新 loop，随后用 `ensure_future(ws.send_json(...))` 创建任务，在该 loop 上 `run_until_complete`，最后关闭它。
+- [PushSvr.py:87–111](../../wtpy/monitor/PushSvr.py#L87-L111) 注册异步 WebSocket 路由，同时启动运行 `self.loop` 的后台线程。
+- 后台线程在 [PushSvr.py:113–128](../../wtpy/monitor/PushSvr.py#L113-L128) 调用同步 `broadcast`。
+- `broadcast` 在 [PushSvr.py:50–73](../../wtpy/monitor/PushSvr.py#L50-L73) 调用 `asyncio.get_event_loop()`；若没有 loop，就创建并设置一个新 loop，随后用 `ensure_future(ws.send_json(...))` 创建任务，在该 loop 上 `run_until_complete`，最后关闭它。
 - WebSocket 的 `send_json` 是异步方法；FastAPI 官方[参考文档](https://fastapi.tiangolo.com/reference/websockets/)仍要求 await/在事件循环中执行。
 
 Python 3.14 官方 [asyncio 移植说明](https://docs.python.org/3.14/whatsnew/3.14.html#asyncio)说明 `get_event_loop()` 不再隐式创建 loop、没有当前 loop 时抛出 `RuntimeError`。本代码的宽 `except` 会捕获它，所以不能误报为“3.14 一定在 get_event_loop 处未捕获崩溃”。真正的问题是：**临时创建的新 loop 不是 Uvicorn 正在运行、拥有这些 WebSocket 的 loop**；跨线程直接操作连接并在每次广播后关闭 loop，本来就存在错误和关闭后复用风险，3.14 只是让旧语义更严格。
@@ -261,7 +261,7 @@ Python 3.14 官方 [asyncio 移植说明](https://docs.python.org/3.14/whatsnew/
 1. 在 FastAPI lifespan/异步连接路径中，用 `asyncio.get_running_loop()` 捕获真正的服务 loop，并保存为不与现有 `loop()` 方法重名的字段。
 2. 工作线程只负责取得消息快照；通过 `asyncio.run_coroutine_threadsafe(coro, server_loop)` 把发送协程提交回该 loop。Python 官方[跨线程调度文档](https://docs.python.org/3.14/library/asyncio-task.html#asyncio.run_coroutine_threadsafe)要求显式传入目标 loop。
 3. 在服务器 loop 内异步执行连接快照与 `send_json`，处理断连和异常；删除每次广播创建/关闭 loop 的逻辑。
-4. `active_connections` 当前在异步路由和后台线程间共享，[PushSvr.py:26–43](../wtpy/monitor/PushSvr.py#L26-L43) 与 [PushSvr.py:63–68](../wtpy/monitor/PushSvr.py#L63-L68) 的访问需要一致的同步/快照策略；现有 `threading.Lock` 也应使用 `try/finally`。
+4. `active_connections` 当前在异步路由和后台线程间共享，[PushSvr.py:26–43](../../wtpy/monitor/PushSvr.py#L26-L43) 与 [PushSvr.py:63–68](../../wtpy/monitor/PushSvr.py#L63-L68) 的访问需要一致的同步/快照策略；现有 `threading.Lock` 也应使用 `try/finally`。
 5. **不能简单改成 `asyncio.run(ws.send_json(...))`**：那仍是在另一个临时 loop 中操作服务器连接，没有解决所有权问题。
 
 ## 6. 三个优化器：Python 3.14 forkserver 风险 —— 条件改造
@@ -270,11 +270,11 @@ Python 3.14 官方[ multiprocessing 变更](https://docs.python.org/3.14/whatsne
 
 | 模块与位置 | 当前行为 | 风险与改造条件 |
 |---|---|---|
-| [WtCtaOptimizer.py:441–464](../wtpy/apps/WtCtaOptimizer.py#L441-L464) | 默认 `Manager().Value` 和默认 `Process`；target 是模块级 `start_task_group`，但参数含 `self.strategy_type` | target 本身有利于 pickle；策略类、`env_params`、Manager proxy 仍须可序列化。不能依赖 fork 后的内存继承 |
-| [WtCtaGAOptimizer.py:102](../wtpy/apps/WtCtaGAOptimizer.py#L102)、[WtCtaGAOptimizer.py:61–62](../wtpy/apps/WtCtaGAOptimizer.py#L61-L62)、[WtCtaGAOptimizer.py:451–484](../wtpy/apps/WtCtaGAOptimizer.py#L451-L484) | 构造时创建默认 Manager dict；模块导入时创建 DEAP 类型；默认 `Pool` 的 `map` 调用绑定方法 `self.evaluate_func` | 子进程重新导入时 DEAP 类型注册、绑定 optimizer 的 pickle、缓存代理共享和 pool 关闭都要实测 |
-| [WtHftOptimizer.py:372–374](../wtpy/apps/WtHftOptimizer.py#L372-L374)、[WtHftOptimizer.py:419–441](../wtpy/apps/WtHftOptimizer.py#L419-L441) | 默认 Process 的 target 是绑定方法，间接携带整个 `self`；子任务读取 `strategy_type` 和 `env_params` | 自定义策略若定义在不可安全导入的脚本/交互会话中，forkserver/spawn 下会失败或行为不同 |
+| [WtCtaOptimizer.py:441–464](../../wtpy/apps/WtCtaOptimizer.py#L441-L464) | 默认 `Manager().Value` 和默认 `Process`；target 是模块级 `start_task_group`，但参数含 `self.strategy_type` | target 本身有利于 pickle；策略类、`env_params`、Manager proxy 仍须可序列化。不能依赖 fork 后的内存继承 |
+| [WtCtaGAOptimizer.py:102](../../wtpy/apps/WtCtaGAOptimizer.py#L102)、[WtCtaGAOptimizer.py:61–62](../../wtpy/apps/WtCtaGAOptimizer.py#L61-L62)、[WtCtaGAOptimizer.py:451–484](../../wtpy/apps/WtCtaGAOptimizer.py#L451-L484) | 构造时创建默认 Manager dict；模块导入时创建 DEAP 类型；默认 `Pool` 的 `map` 调用绑定方法 `self.evaluate_func` | 子进程重新导入时 DEAP 类型注册、绑定 optimizer 的 pickle、缓存代理共享和 pool 关闭都要实测 |
+| [WtHftOptimizer.py:372–374](../../wtpy/apps/WtHftOptimizer.py#L372-L374)、[WtHftOptimizer.py:419–441](../../wtpy/apps/WtHftOptimizer.py#L419-L441) | 默认 Process 的 target 是绑定方法，间接携带整个 `self`；子任务读取 `strategy_type` 和 `env_params` | 自定义策略若定义在不可安全导入的脚本/交互会话中，forkserver/spawn 下会失败或行为不同 |
 
-仓库示例已有主入口保护，例如 [demos/cta_optimizer/runOptmizer.py:115](../demos/cta_optimizer/runOptmizer.py#L115)、[demos/cta_optimizer/runGAOptimizer.py:142](../demos/cta_optimizer/runGAOptimizer.py#L142)、[demos/hft_optimizer/runOptmizer.py:36](../demos/hft_optimizer/runOptmizer.py#L36)，这是必要条件，但不是完整 pickle/原生状态证明。
+仓库示例已有主入口保护，例如 [demos/cta_optimizer/runOptmizer.py:115](../../demos/cta_optimizer/runOptmizer.py#L115)、[demos/cta_optimizer/runGAOptimizer.py:142](../../demos/cta_optimizer/runGAOptimizer.py#L142)、[demos/hft_optimizer/runOptmizer.py:36](../../demos/hft_optimizer/runOptmizer.py#L36)，这是必要条件，但不是完整 pickle/原生状态证明。
 
 **建议：**
 
@@ -296,16 +296,16 @@ pandas 官方 [2.2.0 迁移说明](https://pandas.pydata.org/docs/whatsnew/v2.2.
 
 | 文件 | 当前代码 | 修改 |
 |---|---|---|
-| [WtBtAnalyst.py:1761–1766](../wtpy/apps/WtBtAnalyst.py#L1761-L1766) | 月度 `resample(rule='M', …, label='right', closed='right')` | `rule='ME'`，其余参数保持不变 |
-| [WtBtAnalyst.py:1783–1788](../wtpy/apps/WtBtAnalyst.py#L1783-L1788) | 年度 `rule='Y'` | `rule='YE'` |
-| [WtBtSnooper.py:586–591](../wtpy/monitor/WtBtSnooper.py#L586-L591) | 月度 `rule='M'` | `rule='ME'` |
-| [WtBtSnooper.py:608–613](../wtpy/monitor/WtBtSnooper.py#L608-L613) | 年度 `rule='Y'` | `rule='YE'` |
+| [WtBtAnalyst.py:1761–1766](../../wtpy/apps/WtBtAnalyst.py#L1761-L1766) | 月度 `resample(rule='M', …, label='right', closed='right')` | `rule='ME'`，其余参数保持不变 |
+| [WtBtAnalyst.py:1783–1788](../../wtpy/apps/WtBtAnalyst.py#L1783-L1788) | 年度 `rule='Y'` | `rule='YE'` |
+| [WtBtSnooper.py:586–591](../../wtpy/monitor/WtBtSnooper.py#L586-L591) | 月度 `rule='M'` | `rule='ME'` |
+| [WtBtSnooper.py:608–613](../../wtpy/monitor/WtBtSnooper.py#L608-L613) | 年度 `rule='Y'` | `rule='YE'` |
 
 回归必须比较月度/年度分桶、右闭右标、收益累计、月末/年末时间输出和空数据，不只检查“不抛异常”。`build/lib` 中的同名副本是构建产物，应从 wtpy 源文件重新生成，不作为独立源文件手工维护。
 
 ### 7.2 WtHftOptimizer 使用已删除的 NumPy 别名
 
-[WtHftOptimizer.py:275](../wtpy/apps/WtHftOptimizer.py#L275) 当前为 `df_funds["closeprofit"].mean() * np.float(244)`。`np.float` 是早期内置 `float` 的别名，已从 NumPy 命名空间删除；目标 NumPy 2.5.5 下会在实际分析路径抛出 `AttributeError`。此处不需要 NumPy 标量，直接写成 `* 244` 或 `* float(244)` 即可。NumPy 官方[弃用/过期别名说明](https://numpy.org/doc/stable/release/1.24.0-notes.html#expired-deprecations)记录了该别名的移除。
+[WtHftOptimizer.py:275](../../wtpy/apps/WtHftOptimizer.py#L275) 当前为 `df_funds["closeprofit"].mean() * np.float(244)`。`np.float` 是早期内置 `float` 的别名，已从 NumPy 命名空间删除；目标 NumPy 2.5.5 下会在实际分析路径抛出 `AttributeError`。此处不需要 NumPy 标量，直接写成 `* 244` 或 `* float(244)` 即可。NumPy 官方[弃用/过期别名说明](https://numpy.org/doc/stable/release/1.24.0-notes.html#expired-deprecations)记录了该别名的移除。
 
 除修复这一确定错误外，还应按 [NumPy 2.0 迁移指南](https://numpy.org/doc/stable/numpy_2_0_migration_guide.html)检查 NEP 50 类型提升对收益、波动率、夏普和回撤计算精度的影响，并与冻结基线做数值容差比较。
 
@@ -313,9 +313,9 @@ pandas 官方 [2.2.0 迁移说明](https://pandas.pydata.org/docs/whatsnew/v2.2.
 
 ### 8.1 当前隔离点
 
-[DHFactory.py:11–23](../wtpy/apps/datahelper/DHFactory.py#L11-L23) 在 `createHelper` 分支内才导入具体实现；[DHTqSdk.py:1–5](../wtpy/apps/datahelper/DHTqSdk.py#L1-L5) 才导入 tqsdk。因此不使用天勤的核心用户不应被它阻断。
+[DHFactory.py:11–23](../../wtpy/apps/datahelper/DHFactory.py#L11-L23) 在 `createHelper` 分支内才导入具体实现；[DHTqSdk.py:1–5](../../wtpy/apps/datahelper/DHTqSdk.py#L1-L5) 才导入 tqsdk。因此不使用天勤的核心用户不应被它阻断。
 
-同样采用外部 SDK 的还有 [DHBaostock.py:1–7](../wtpy/apps/datahelper/DHBaostock.py#L1-L7)、[DHRqData.py:1–7](../wtpy/apps/datahelper/DHRqData.py#L1-L7)、[DHTushare.py:1–6](../wtpy/apps/datahelper/DHTushare.py#L1-L6)，MySQL helper 在 [MysqlHelper.py:1–4](../wtpy/apps/datahelper/db/MysqlHelper.py#L1-L4) 导入 pymysql。它们应作为独立 extras/测试配置审查；rqdatac 等还应核对供应商当前 Python 3.14 支持，不以 PyPI 可安装代替服务验证。
+同样采用外部 SDK 的还有 [DHBaostock.py:1–7](../../wtpy/apps/datahelper/DHBaostock.py#L1-L7)、[DHRqData.py:1–7](../../wtpy/apps/datahelper/DHRqData.py#L1-L7)、[DHTushare.py:1–6](../../wtpy/apps/datahelper/DHTushare.py#L1-L6)，MySQL helper 在 [MysqlHelper.py:1–4](../../wtpy/apps/datahelper/db/MysqlHelper.py#L1-L4) 导入 pymysql。它们应作为独立 extras/测试配置审查；rqdatac 等还应核对供应商当前 Python 3.14 支持，不以 PyPI 可安装代替服务验证。
 
 ### 8.2 硬冲突与可行轨道
 
@@ -335,7 +335,7 @@ pandas 官方 [2.2.0 迁移说明](https://pandas.pydata.org/docs/whatsnew/v2.2.
 
 ### 9.1 当前覆盖缺口
 
-按 `tests/**`、`test/**`、`test_*.py` 检索，仅发现 [demos/test_datafactory/test_datafact.py](../demos/test_datafactory/test_datafact.py)，它在 [第 7–24 行](../demos/test_datafactory/test_datafact.py#L7-L24) 直接认证并下载 Baostock 数据，不是离线、可重复的完整单元测试集。Docker verify_runtime 是有益补充，但覆盖边界见 3.3。
+按 `tests/**`、`test/**`、`test_*.py` 检索，仅发现 [demos/test_datafactory/test_datafact.py](../../demos/test_datafactory/test_datafact.py)，它在 [第 7–24 行](../../demos/test_datafactory/test_datafact.py#L7-L24) 直接认证并下载 Baostock 数据，不是离线、可重复的完整单元测试集。Docker verify_runtime 是有益补充，但覆盖边界见 3.3。
 
 ### 9.2 必做测试矩阵
 
@@ -375,7 +375,7 @@ pandas 官方 [2.2.0 迁移说明](https://pandas.pydata.org/docs/whatsnew/v2.2.
 3. **阶段 2：CI 与原生验证**  
    先跑纯 Python/打包，再跑 ABI、原生回测、pandas、PushSvr、Optimizer。任何 ABI 或 golden 差异都停止推进，不用“平均值接近”替代字段级正确性。
 4. **阶段 3：隔离 Docker 与监控灰度**  
-   新镜像独立构建并运行 verify_runtime；先灰度 monitor，再运行无柜台回测/仿真。保持 [部署文档第 68–72 行](../deploy/docker/README.md#L68-L72) 的不可变镜像、独立环境和备份原则。
+   新镜像独立构建并运行 verify_runtime；先灰度 monitor，再运行无柜台回测/仿真。保持 [部署文档第 68–72 行](../../deploy/docker/README.md#L68-L72) 的不可变镜像、独立环境和备份原则。
 5. **阶段 4：datakit/CTA 仿真，最后才考虑实盘**  
    先 datakit，再 CTA 仿真；真实交易通道必须单独审批。保持 CTA `restart: no`，避免未验证恢复导致重复报单。
 6. **天勤并行轨道**  

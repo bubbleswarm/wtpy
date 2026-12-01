@@ -1,0 +1,114 @@
+{
+  "schema": "eltdx.fixtures.v1",
+  "synthetic": true,
+  "desensitized": "全部为人工构造数据：仅含公开证券代码与虚构数值；不含账号、凭证、cookie、主站地址或真实用户数据；URL 使用 example.invalid 保留域。",
+  "note": "测试用夹具清单。修改任何夹具必须同步更新 sha256，否则 test_fixtures_manifest 会失败。",
+  "pin": {
+    "eltdx_version": "3.3.7",
+    "commit": "b6ed3ea30f4d4cb48535672f72102bae10429931"
+  },
+  "fixtures": [
+    {
+      "name": "quote_refresh_sample",
+      "file": "quote_refresh_sample.json",
+      "kind": "quote_refresh",
+      "purpose": "订阅推送五档、同秒不同内容、精确重复、停牌零值",
+      "sha256": "80fcdda6d7bd98610244b147acd84cb22f5ac9b7009cf8cf7d9e1ae7af9fb41c",
+      "size_bytes": 4042,
+      "record_count": 5
+    },
+    {
+      "name": "quote_snapshot_sample",
+      "file": "quote_snapshot_sample.json",
+      "kind": "quote_snapshot",
+      "purpose": "批量快照只有买一/卖一且昨收字段为 pre_close_price",
+      "sha256": "6aa115ec61b8a35ce186b586d935357ad501ebdb9366fc5807518eb037c3bdc4",
+      "size_bytes": 1000,
+      "record_count": 1
+    },
+    {
+      "name": "bars_sample",
+      "file": "bars_sample.json",
+      "kind": "history_bars",
+      "purpose": "1m/5m/day 上游 K 线与冻结的 WT 期望字段",
+      "sha256": "c5c6837e1075d79bdec073c79d3711808d7b85d6a35555286c77abd14854a503",
+      "size_bytes": 2322,
+      "block_count": 3
+    },
+    {
+      "name": "f10_profile_sample",
+      "file": "f10_profile_sample.json",
+      "kind": "f10_profile",
+      "purpose": "公司资料业务主键与 payload",
+      "sha256": "31845662ef0f239fc5af137c083b316fb825b8da094cd70f093045f2264249d9",
+      "size_bytes": 708,
+      "record_count": 1
+    },
+    {
+      "name": "f10_financial_sample",
+      "file": "f10_financial_sample.json",
+      "kind": "f10_financial",
+      "purpose": "财务摘要业务主键 (security, report_date, report_type)",
+      "sha256": "4fc9d83c05b8bef1a3a1a382586ba2eaee995d23dd7cb853277e6061b90aec74",
+      "size_bytes": 692,
+      "record_count": 1
+    },
+    {
+      "name": "f10_dividend_sample",
+      "file": "f10_dividend_sample.json",
+      "kind": "f10_dividend",
+      "purpose": "分红权息业务主键 (security, ex_date, plan_key)",
+      "sha256": "0382ee43c228d58db97a654cf6b74780139e79eb69df34ff89afcd3a9e38f479",
+      "size_bytes": 600,
+      "record_count": 1
+    },
+    {
+      "name": "f10_theme_sample",
+      "file": "f10_theme_sample.json",
+      "kind": "f10_theme",
+      "purpose": "题材业务主键 (security, theme_code)",
+      "sha256": "c4868c6d17d184a72a11b0ecee57f0cc87eaeb7caf410c51e1d85bc5c519643f",
+      "size_bytes": 520,
+      "record_count": 1
+    },
+    {
+      "name": "f10_announcement_sample",
+      "file": "f10_announcement_sample.json",
+      "kind": "f10_announcement",
+      "purpose": "公告业务主键与附件 SHA-256 引用",
+      "sha256": "28c6b693ad09ca64f57f601a188b92e549a006fd7180ba36f5c3f9a81e2127b9",
+      "size_bytes": 1083,
+      "record_count": 1
+    },
+    {
+      "name": "f10_attachment_index_sample",
+      "file": "f10_attachment_index_sample.json",
+      "kind": "f10_attachment",
+      "purpose": "附件 SHA-256 索引与相对路径",
+      "sha256": "78f01382d57d89a7ad4ee75ba917a2fd37d37cab14c92b55e90071547f22da09",
+      "size_bytes": 623,
+      "record_count": 1
+    },
+    {
+      "name": "adj_factor_sample",
+      "file": "adj_factor_sample.json",
+      "kind": "adj_factor",
+      "purpose": "v1 遗留单因子表主键 (security, trade_date)；无法表达 offset，已弃用",
+      "legacy": true,
+      "deprecated": true,
+      "sha256": "5178fac76dcfc9b95b4da0d250efc0cb791afaa5efb3e894e3307b4321a4794a",
+      "size_bytes": 563,
+      "record_count": 3
+    },
+    {
+      "name": "adj_factor_event_sample",
+      "file": "adj_factor_event_sample.json",
+      "kind": "adj_factor_event",
+      "purpose": "复权事件四元组：纯送转(offset=0)可表达，现金分红(offset!=0)必须拒绝",
+      "sha256": "01878f819d82495c269809215b7ab082ae5d70bbbf56b0597d019ab1e162cfea",
+      "size_bytes": 1495,
+      "response_count": 2,
+      "event_count": 5
+    }
+  ]
+}

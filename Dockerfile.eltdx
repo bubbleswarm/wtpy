@@ -1,0 +1,67 @@
+# syntax=docker/dockerfile:1
+#
+# eltdx variant of the wtpy runtime image (T05).
+#
+# It extends the baseline image instead of rebuilding it: deploy/docker/constraints.txt
+# keeps governing the base tag, and exactly one artefact -- the eltdx 3.3.7 wheel --
+# is added on top. eltdx ships cp310-abi3 manylinux wheels, so CPython 3.14 loads the
+# same wheel and no Rust toolchain enters the image; the http/mcp extras are never
+# enabled (contract section 1).
+#
+# Build order matters, both here and in the T08 acceptance run:
+#   docker build -t wtpy:0.9.9.3-py314 .                    # baseline (Dockerfile)
+#   docker build -f Dockerfile.eltdx -t wtpy-eltdx:0.9.9.3-py314 .
+#
+# The eltdx image serves the same entrypoints as the baseline: the default command is
+# still the self-check, and deploy/docker/run_datakit.py still keeps eltdx off until
+# deploy/docker/config/datakit/eltdx.yaml says enabled: true.
+ARG BASE_IMAGE=wtpy:0.9.9.3-py314
+
+FROM ${BASE_IMAGE}
+
+ARG ELTDX_VERSION=3.3.7
+
+LABEL org.opencontainers.image.title="wtpy-eltdx" \
+      org.opencontainers.image.version="${ELTDX_VERSION}" \
+      org.opencontainers.image.base.name="wtpy:0.9.9.3-py314"
+
+# The eltdx lock is a hash-mode requirement file (deploy/docker/constraints-eltdx.txt):
+# --require-hashes rejects any wheel whose SHA-256 differs from the recorded digest, so
+# a re-uploaded or substituted release cannot enter the image, and --only-binary=:all:
+# keeps the install wheel-only. pip check then proves the base closure still resolves.
+USER root
+COPY deploy/docker/constraints-eltdx.txt /tmp/eltdx-requirements.txt
+RUN python -m pip install --no-cache-dir --only-binary=:all: --require-hashes \
+        --timeout 180 --retries 10 \
+        -r /tmp/eltdx-requirements.txt \
+    && rm -f /tmp/eltdx-requirements.txt \
+    && python -m pip check
+
+# F10/SQLite data root (contract section 13) lives inside the existing market-data
+# named volume at /var/lib/wtpy/storage/eltdx. That volume is already created and
+# chowned to 10001 by the baseline image, so this variant must not add a second
+# volume, a second state directory or a second ownership rule; T04's
+# EltdxStorage.from_root creates the <root> layout on first use.
+USER 10001:10001
+
+# Build-time proof that the wheel really is importable in this interpreter and that
+# every soname it declares resolves inside the base image. T08 repeats this through
+# deploy/docker/verify_runtime.py; doing it here turns a broken wheel into a failed
+# build instead of a container that only breaks when eltdx is first enabled.
+RUN python -c "import importlib.metadata as md, pathlib, subprocess; \
+    import eltdx; \
+    version = md.version('eltdx'); \
+    assert version == '3.3.7', version; \
+    assert eltdx.__version__ == version, eltdx.__version__; \
+    root = pathlib.Path(eltdx.__file__).resolve().parent; \
+    libraries = sorted(str(path) for path in root.rglob('*.so')); \
+    assert libraries, 'the eltdx wheel ships no native extension'; \
+    runs = {path: subprocess.run(['ldd', path], capture_output=True, text=True) for path in libraries}; \
+    broken = {path: (run.stdout + run.stderr) for path, run in runs.items() if run.returncode or 'not found' in (run.stdout + run.stderr)}; \
+    assert not broken, broken; \
+    print('eltdx native check ok:', libraries)"
+
+# Unchanged runtime contract: non-root uid 10001 (set above), the same entrypoint and
+# the same default self-check command as the baseline image.
+ENTRYPOINT ["python"]
+CMD ["/opt/wtpy/src/deploy/docker/verify_runtime.py"]

@@ -1,0 +1,43 @@
+# datakit 配置 —— eltdx 变体（T05 交付，T08 发现 D-3 后新增）。
+#
+# 与同目录 dtcfg.yaml 的唯一差别是 basefiles：eltdx 接的是沪深 A 股/ETF，必须用股票
+# 口径的合约/费率/会话文件。用期货口径（commodities/contracts/sessions）时
+# WtDataStorage 不会落任何 tick/bar（T08 DSB 重放实测：store 内只有 20 B 的 cache.dmb），
+# 见 docs/validation/eltdx/docker/T08-report.md 的 D-3。
+#
+# 其余段落（broadcaster/shmcaster/parsers/statemonitor/writer）与 dtcfg.yaml 逐字一致，
+# 路径仍指向 /etc/wtpy/datakit 和既有命名卷（market-data -> /var/lib/wtpy/storage）。
+# 基线 dtcfg.yaml 保持期货口径不变，compose.yaml 也不受影响。
+basefiles:
+    commodity: /etc/wtpy/common/stk_comms.json
+    contract: /etc/wtpy/common/stocks.json
+    holiday: /etc/wtpy/common/holidays.json
+    session: /etc/wtpy/common/stk_sessions.json
+    utf-8: true
+
+broadcaster:
+    active: false
+    bport: 3997
+    broadcast:
+    -   host: 255.255.255.255
+        port: 9001
+        type: 2
+
+shmcaster:
+    active: true
+    path: /var/lib/wtpy/run/exchange.membin
+
+parsers: /etc/wtpy/datakit/mdparsers.yaml
+statemonitor: /etc/wtpy/datakit/statemonitor.yaml
+
+writer:
+    module: WtDataStorage
+    async: false
+    groupsize: 20
+    path: /var/lib/wtpy/storage
+    savelog: false
+    disabletick: false
+    disablemin1: false
+    disablemin5: false
+    disableday: false
+    disablehis: false

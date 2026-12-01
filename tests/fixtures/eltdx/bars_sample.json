@@ -1,0 +1,79 @@
+{
+  "fixture": "bars_sample",
+  "schema": "eltdx.bars.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏 K 线样本。上游 1m/5m/day 映射 WT m1/m5/d；冻结规则：分钟线 date=19900101、time=bar_time//100（bar_time 秒位必须为 0，不得四舍五入或加一分钟），日线 date=YYYYMMDD、time=0，vol=volume_hand*100、money=amount。",
+  "blocks": [
+    {
+      "period": "1m",
+      "security": "SSE.600000",
+      "bar_time_policy": "as_provided",
+      "bars": [
+        {
+          "trade_date": 20261127,
+          "bar_time": 93100,
+          "coverage_start": 93000,
+          "coverage_end": 93059,
+          "open": 11.20,
+          "high": 11.21,
+          "low": 11.19,
+          "close": 11.20,
+          "volume_hand": 1200,
+          "amount": 1344000.0,
+          "expected": {"date": 19900101, "time": 931, "vol": 120000.0, "money": 1344000.0}
+        },
+        {
+          "trade_date": 20261127,
+          "bar_time": 93200,
+          "coverage_start": 93100,
+          "coverage_end": 93159,
+          "open": 11.20,
+          "high": 11.22,
+          "low": 11.19,
+          "close": 11.21,
+          "volume_hand": 800,
+          "amount": 897600.0,
+          "expected": {"date": 19900101, "time": 932, "vol": 80000.0, "money": 897600.0}
+        }
+      ]
+    },
+    {
+      "period": "5m",
+      "security": "SZSE.000001",
+      "bar_time_policy": "as_provided",
+      "bars": [
+        {
+          "trade_date": 20261127,
+          "bar_time": 93500,
+          "coverage_start": 93000,
+          "coverage_end": 93459,
+          "open": 11.20,
+          "high": 11.22,
+          "low": 11.07,
+          "close": 11.11,
+          "volume_hand": 2000,
+          "amount": 2222000.0,
+          "expected": {"date": 19900101, "time": 935, "vol": 200000.0, "money": 2222000.0}
+        }
+      ]
+    },
+    {
+      "period": "day",
+      "security": "SSE.600000",
+      "bar_time_policy": "zero",
+      "bars": [
+        {
+          "trade_date": 20261127,
+          "bar_time": 0,
+          "open": 11.20,
+          "high": 11.22,
+          "low": 11.07,
+          "close": 11.11,
+          "volume_hand": 929043,
+          "amount": 1031951488.0,
+          "expected": {"date": 20261127, "time": 0, "vol": 92904300.0, "money": 1031951488.0}
+        }
+      ]
+    }
+  ]
+}

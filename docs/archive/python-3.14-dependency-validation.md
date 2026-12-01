@@ -47,11 +47,11 @@
 
 ### 2.1 生产锁 35 项 = 34 个运行期闭包 + 1 个构建工具 pin
 
-以 14 个直接依赖为起点、只允许 wheel、在 cp314/Linux 上 dry-run 解析，得到的运行期闭包是 **34 个发行版**，与 [deploy/docker/constraints.txt](../deploy/docker/constraints.txt#L10-L44) 的 35 项比较：34 项版本逐一相符（其中 `pydantic_core`/`typing_extensions` 只是规范名与连字符写法差异，是同一发行版）。
+以 14 个直接依赖为起点、只允许 wheel、在 cp314/Linux 上 dry-run 解析，得到的运行期闭包是 **34 个发行版**，与 [deploy/docker/constraints.txt](../../deploy/docker/constraints.txt#L10-L44) 的 35 项比较：34 项版本逐一相符（其中 `pydantic_core`/`typing_extensions` 只是规范名与连字符写法差异，是同一发行版）。
 
 **多出来的 `packaging==26.4` 不在运行期闭包里**，它是构建工具链的需求：`setuptools 84.2.1` 要求 `packaging>=26.3`、`wheel 0.48.0` 要求 `packaging>=24`、`pytest 9.2.0` 要求 `packaging>=24`。这一项同时出现在测试锁里，是同一个 pin。
 
-因此：35 项不是"35 个运行期依赖"，而是"镜像内 `pip check` 需要核对的 35 个已安装发行版"。这与 [deploy/docker/verify_runtime.py:56](../deploy/docker/verify_runtime.py#L56) 的 `BUILD_TOOL_PINS`（pip 26.3 / setuptools 84.2.1 / wheel 0.48.0）自洽，也与 [Dockerfile:41-43](../Dockerfile#L41-L43) 的构建步骤一致。**结论：不是错误；该口径的文件头注释已于 2026-11-29 追加，pin 与行序未改动（见 §2.3），§5 第 2 条已闭环**。
+因此：35 项不是"35 个运行期依赖"，而是"镜像内 `pip check` 需要核对的 35 个已安装发行版"。这与 [deploy/docker/verify_runtime.py:56](../../deploy/docker/verify_runtime.py#L56) 的 `BUILD_TOOL_PINS`（pip 26.3 / setuptools 84.2.1 / wheel 0.48.0）自洽，也与 [Dockerfile:41-43](../../Dockerfile#L41-L43) 的构建步骤一致。**结论：不是错误；该口径的文件头注释已于 2026-11-29 追加，pin 与行序未改动（见 §2.3），§5 第 2 条已闭环**。
 
 ### 2.2 测试锁 7 项闭包自洽
 
@@ -66,7 +66,7 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 
 ### 2.3 头部注释（2026-11-29 追加，pin 未变）
 
-`constraints.txt` 以 9 行 `#` 注释开头（[constraints.txt:1-9](../deploy/docker/constraints.txt#L1-L9)），说明：目标为 Linux x86-64 的**普通（GIL）CPython 3.14**；下面 34 行是 `setup.py`/`requirements.txt` 中 14 个直接 pin 的完整运行期闭包（按 cp314/abi3 manylinux、wheel-only 解析，其中 `pycryptodome` 为监控令牌 AES 后端，见 §4.9）；第 35 行 `packaging==26.4` **不是** wtpy 运行期依赖，而是 `setuptools 84.2.1`（`packaging>=26.3`）、`wheel 0.48.0`、`pytest 9.2.0`（`>=24`）所需的构建工具链 pin，由 `BUILD_TOOL_PINS` 校验；`cp314t` 不在范围；pin 行与其顺序不得改动。
+`constraints.txt` 以 9 行 `#` 注释开头（[constraints.txt:1-9](../../deploy/docker/constraints.txt#L1-L9)），说明：目标为 Linux x86-64 的**普通（GIL）CPython 3.14**；下面 34 行是 `setup.py`/`requirements.txt` 中 14 个直接 pin 的完整运行期闭包（按 cp314/abi3 manylinux、wheel-only 解析，其中 `pycryptodome` 为监控令牌 AES 后端，见 §4.9）；第 35 行 `packaging==26.4` **不是** wtpy 运行期依赖，而是 `setuptools 84.2.1`（`packaging>=26.3`）、`wheel 0.48.0`、`pytest 9.2.0`（`>=24`）所需的构建工具链 pin，由 `BUILD_TOOL_PINS` 校验；`cp314t` 不在范围；pin 行与其顺序不得改动。
 
 追加后只读验证（2026-11-29；无安装、无环境变更、未放宽 `setup.py`）：
 
@@ -79,15 +79,15 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 | 生产闭包 dry-run（cp314/Linux、`--only-binary=:all:`、`-c constraints.txt -r requirements.txt`） | 退出码 0，`Would install` 为 34 个运行期发行版（含 `pycryptodome-4.6.0`），其余 33 项与加注释前逐项一致 |
 | `.venv` `pip check` | `No broken requirements found.` |
 
-安全性依据：仓库内 4 处解析器都先按 `#` 截断、再跳过空行 —— [verify_runtime.py:165-181](../deploy/docker/verify_runtime.py#L165-L181)、[tests/docker_runtime/_support.py:68-80](../tests/docker_runtime/_support.py#L68-L80)、[tests/docker_runtime/audit_pin_closure.py:90-100](../tests/docker_runtime/audit_pin_closure.py#L90-L100)；并且既有测试 [test_pins_and_constraints.py:58-76](../tests/docker_runtime/test_pins_and_constraints.py#L58-L76) 的 docstring 已写明 "the file is gaining a header"，说明该改动是预先设计并被测试覆盖的。Dockerfile 仅以 `--constraint /tmp/wtpy-constraints.txt` 使用该文件，pip 本身忽略 `#` 注释。
+安全性依据：仓库内 4 处解析器都先按 `#` 截断、再跳过空行 —— [verify_runtime.py:165-181](../../deploy/docker/verify_runtime.py#L165-L181)、[tests/docker_runtime/_support.py:68-80](../../tests/docker_runtime/_support.py#L68-L80)、[tests/docker_runtime/audit_pin_closure.py:90-100](../../tests/docker_runtime/audit_pin_closure.py#L90-L100)；并且既有测试 [test_pins_and_constraints.py:58-76](../../tests/docker_runtime/test_pins_and_constraints.py#L58-L76) 的 docstring 已写明 "the file is gaining a header"，说明该改动是预先设计并被测试覆盖的。Dockerfile 仅以 `--constraint /tmp/wtpy-constraints.txt` 使用该文件，pip 本身忽略 `#` 注释。
 
-范围说明：Dockerfile 的注释已由 docker-runtime 改为不再写死数量（"Every runtime production pin … the three build tools above are pinned separately"），`deploy/docker/README.md` 现写 "35 个锁包（34 行运行时闭包 + packaging 构建链）… 14 个精确 pin"。数量一致性由 [test_pins_and_constraints.py:58-78](../tests/docker_runtime/test_pins_and_constraints.py#L58-L78) 的两条动态断言守护（README 计数 == constraints pin 数；头部"rows + 1" == pin 总数、direct == setup 直接 pin 数），不依赖任何硬编码 34。
+范围说明：Dockerfile 的注释已由 docker-runtime 改为不再写死数量（"Every runtime production pin … the three build tools above are pinned separately"），`deploy/docker/README.md` 现写 "35 个锁包（34 行运行时闭包 + packaging 构建链）… 14 个精确 pin"。数量一致性由 [test_pins_and_constraints.py:58-78](../../tests/docker_runtime/test_pins_and_constraints.py#L58-L78) 的两条动态断言守护（README 计数 == constraints pin 数；头部"rows + 1" == pin 总数、direct == setup 直接 pin 数），不依赖任何硬编码 34。
 
 ## 3. 逐项核对表（41 个唯一发行版）
 
 「最新」= 最新非 yanked 稳定版；「wheel」= Linux x86-64 普通 CPython 3.14 下可接受的制品类型。
 
-### 3.1 直接依赖（[requirements.txt](../requirements.txt#L1-L14)，14 项）
+### 3.1 直接依赖（[requirements.txt](../../requirements.txt#L1-L14)，14 项）
 
 | 包 | 锁定 | PyPI 最新 | requires_python | wheel（Linux cp314） | 结论 |
 | --- | --- | --- | --- | --- | --- |
@@ -182,8 +182,8 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 ### 4.5 `pytz`：由 wtpy 自己的代码使用，不是 pandas 的遗留物
 
 - pandas 3.1.1 的依赖只有 `numpy`、`python-dateutil`、`tzdata`（win32/emscripten）；`pytz` 仅出现在 `extra == "timezone"`。**所以 pytz 能留在锁里，是因为 wtpy 直接 import 它**：
-  - [wtpy/monitor/WtBtSnooper.py:5](../wtpy/monitor/WtBtSnooper.py#L5) `import pytz`
-  - [wtpy/monitor/WtMonSvr.py:15](../wtpy/monitor/WtMonSvr.py#L15) `import pytz`
+  - [wtpy/monitor/WtBtSnooper.py:5](../../wtpy/monitor/WtBtSnooper.py#L5) `import pytz`
+  - [wtpy/monitor/WtMonSvr.py:15](../../wtpy/monitor/WtMonSvr.py#L15) `import pytz`
 - 判据是"直接依赖必须有直接声明"：如果只看 pandas 元数据就删掉 pytz，监控服务会在 import 时失败。`pytz 2026.6` 未声明 `requires_python`、纯 Python、无依赖，安全性无虞。
 - 证据：[pandas 3.1.1](https://pypi.org/pypi/pandas/3.1.1/json)、[pytz 2026.6](https://pypi.org/pypi/pytz/2026.6/json)。
 
@@ -193,7 +193,7 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 
 1. `starlette 1.10.0` 只在 `extra == "full"` 下声明 `itsdangerous`；`fastapi` 也不会带入该 extra → **依赖解析器不会自动装它**。
 2. 但 starlette 的 Session 中间件**在 import 时就无条件导入它**：`.venv/Lib/site-packages/starlette/middleware/sessions.py:8-9` 为 `import itsdangerous` / `from itsdangerous.exc import BadSignature`。
-3. wtpy 确实用了这个中间件：[wtpy/monitor/WtBtSnooper.py:10](../wtpy/monitor/WtBtSnooper.py#L10) 导入 `SessionMiddleware`，同文件 [:161](../wtpy/monitor/WtBtSnooper.py#L161) 调用 `app.add_middleware(SessionMiddleware, secret_key=..., max_age=25200, session_cookie='WtBtSnooper_sid')`；[wtpy/monitor/WtMonSvr.py:4](../wtpy/monitor/WtMonSvr.py#L4) 同样导入，[:334](../wtpy/monitor/WtMonSvr.py#L334) 同样注册。
+3. wtpy 确实用了这个中间件：[wtpy/monitor/WtBtSnooper.py:10](../../wtpy/monitor/WtBtSnooper.py#L10) 导入 `SessionMiddleware`，同文件 [:161](../../wtpy/monitor/WtBtSnooper.py#L161) 调用 `app.add_middleware(SessionMiddleware, secret_key=..., max_age=25200, session_cookie='WtBtSnooper_sid')`；[wtpy/monitor/WtMonSvr.py:4](../../wtpy/monitor/WtMonSvr.py#L4) 同样导入，[:334](../../wtpy/monitor/WtMonSvr.py#L334) 同样注册。
 4. 结论：**显式 pin `itsdangerous==2.2.0` 是必需的**，删掉会让 WtMonSvr / WtBtSnooper 在 import 阶段 `ModuleNotFoundError`。`itsdangerous 2.2.0` 是最新稳定版，`requires_python>=3.8`，纯 Python，零依赖。
 
 （审计中同时确认：`tests/monitor/pushsvr_testlib.py:83` 有一个 SessionMiddleware 的测试替身，说明该路径被测试覆盖。）
@@ -214,9 +214,9 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 
 ### 4.9 `pycryptodome 4.6.0`（新增直接依赖：监控令牌 AES 后端）
 
-- 需求来源：令牌功能在函数内 `from Crypto.Cipher import AES`（[WtMonSvr.py:47](../wtpy/monitor/WtMonSvr.py#L47)、[:62](../wtpy/monitor/WtMonSvr.py#L62)）；而 [deploy/docker/env.example:8](../deploy/docker/env.example#L8) 推荐设置 `WTPY_MONITOR_TOKEN`，[run_monitor.py:16](../deploy/docker/run_monitor.py#L16) 会调用 `server.enable_token(seckey=token)`。此前未声明，按推荐配置开启令牌后，首次登录/校验即可能 `ModuleNotFoundError`。
+- 需求来源：令牌功能在函数内 `from Crypto.Cipher import AES`（[WtMonSvr.py:47](../../wtpy/monitor/WtMonSvr.py#L47)、[:62](../../wtpy/monitor/WtMonSvr.py#L62)）；而 [deploy/docker/env.example:8](../../deploy/docker/env.example#L8) 推荐设置 `WTPY_MONITOR_TOKEN`，[run_monitor.py:16](../../deploy/docker/run_monitor.py#L16) 会调用 `server.enable_token(seckey=token)`。此前未声明，按推荐配置开启令牌后，首次登录/校验即可能 `ModuleNotFoundError`。
 - PyPI 事实（4.6.0 为当前最新稳定版；31 个文件 **0 个 yanked**）：`requires_python >=3.9`；无运行期依赖（仅 `test` extra）；Linux x86-64 提供 `pycryptodome-4.6.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl`（**abi3 → 普通 CPython 3.14 可用**），Windows 提供 `cp39-abi3-win_amd64`（本地 `.venv` 用的就是它）。同版本还有 `cp315-cp315t-*` 制品，属 free-threaded，本审计不计入。
-- 变更（仅这三处 + 本报告）：[requirements.txt:14](../requirements.txt#L14)、[setup.py:38](../setup.py#L38) 各追加 `pycryptodome==4.6.0`；[constraints.txt:31](../deploy/docker/constraints.txt#L31) 按字母序插在 `pycparser` 之后，pin 数 35（运行期 34 + packaging），头部注释同步为 "34 rows / 14 direct pins / 35th row packaging"。
+- 变更（仅这三处 + 本报告）：[requirements.txt:14](../../requirements.txt#L14)、[setup.py:38](../../setup.py#L38) 各追加 `pycryptodome==4.6.0`；[constraints.txt:31](../../deploy/docker/constraints.txt#L31) 按字母序插在 `pycparser` 之后，pin 数 35（运行期 34 + packaging），头部注释同步为 "34 rows / 14 direct pins / 35th row packaging"。
 - 主 `.venv`：仅 `pip install --no-deps --only-binary=:all: pycryptodome==4.6.0`（未升级/降级任何其他包）；随后 `pip install --no-deps --no-build-isolation -e .` **退出码 0**（成功重装 wtpy-0.9.9.3）。元数据实测（同一解释器、两种 cwd）：仓库根 `cwd=D:\code\wtpy` 与非仓库 cwd `D:\` 均解析到 `D:\code\wtpy\.venv\Lib\site-packages\wtpy-0.9.9.3.dist-info`，`requires("wtpy")` = **14 个精确 pin**，含 `pycryptodome==4.6.0`；`pip check` → `No broken requirements found.`
 - **踩坑与修复**：仓库根残留的 `wtpy.egg-info/requires.txt` 曾是旧的 13 pin 版本，而 `importlib.metadata` 按 `sys.path` 顺序查找——pytest 会把仓库根放到最前，于是读到 13 pin 的 egg-info，`test_installed_wtpy_metadata_matches_setup_py` 变红（site-packages 的 dist-info 其实是 14）。已用 `python setup.py -q egg_info` 重新生成 `wtpy.egg-info`（14 条，`/wtpy.egg-info/*` 在 `.gitignore` 内，属构建产物），此后该测试与整套 **12 passed**。
 - 只读复核：cp314/Linux wheel-only dry-run（`-c constraints.txt -r requirements.txt`）退出码 0，`Would install` 为 34 个运行期发行版且含 `pycryptodome-4.6.0`；仓库解析器 `verify_runtime._read_constraint_pins()` 与 `_support.read_pins()` 均 **35 pin**；`pytest tests/docker_runtime/test_pins_and_constraints.py` **10 passed**（含"头部行数 +1 == pin 总数、direct == setup 直接 pin 数"的动态断言）；`pytest tests/monitor` **9 passed**。
@@ -236,7 +236,7 @@ Would install Pygments-2.21.0 colorama-0.4.6 iniconfig-2.3.1 packaging-26.4 \
 
 ### 4.11 范围外观察：`check_auth` 的令牌分支会抛 `TypeError`
 
-离线令牌验证中发现（与本次依赖变更无关，**未修改代码**）：[WtMonSvr.py:115](../wtpy/monitor/WtMonSvr.py#L115) `tokeninfo = AES_Decrypt(seckey, token)` 返回的是 **JSON 字符串**，而紧接的 [:124](../wtpy/monitor/WtMonSvr.py#L124) `exptime = tokeninfo["expiretime"]` 按 dict 索引 → `TypeError: string indices must be integers, not 'str'`。合法 token 与过期 token 均复现；session 分支（不带 token）不受影响。建议由负责 `WtMonSvr` 的代理在解密结果上补 `json.loads` 并加单测。依赖侧不受影响：Crypto 可用、往返一致、篡改被拒。
+离线令牌验证中发现（与本次依赖变更无关，**未修改代码**）：[WtMonSvr.py:115](../../wtpy/monitor/WtMonSvr.py#L115) `tokeninfo = AES_Decrypt(seckey, token)` 返回的是 **JSON 字符串**，而紧接的 [:124](../../wtpy/monitor/WtMonSvr.py#L124) `exptime = tokeninfo["expiretime"]` 按 dict 索引 → `TypeError: string indices must be integers, not 'str'`。合法 token 与过期 token 均复现；session 分支（不带 token）不受影响。建议由负责 `WtMonSvr` 的代理在解密结果上补 `json.loads` 并加单测。依赖侧不受影响：Crypto 可用、往返一致、篡改被拒。
 
 ### 4.12 ryzen 全新 venv 报 `pydantic-core` ResolutionImpossible：根因是索引传输，不是锁错误（2026-11-29 实测）
 
@@ -276,9 +276,9 @@ PIP_DEFAULT_TIMEOUT=180 PIP_RETRIES=10 "$D/venv/bin/python" -m pip install --no-
 | # | 级别 | 问题 | 建议 |
 | --- | --- | --- | --- |
 | 1 | 提示（防回归） | `pytest-timeout 2.5.0` 于 2026-08-16 被 yank（`yanked_reason: "accidental breaking change (probably)"`）；任何"追最新"的自动升级会装到它 | 保持 `2.4.0`；若将来跑自动升级脚本，必须做文件级 yank 过滤，并在升级后核对 `info.version` |
-| 2 | 已处理（文档） | [constraints.txt](../deploy/docker/constraints.txt#L1-L9) 原先把运行期闭包与 1 项构建工具 pin（`packaging`）混排且无注释 | 2026-11-29 已补 9 行头部注释说明"runtime + packaging build pin"口径（§2.3）；加 `pycryptodome` 后现为 34 runtime + 1 build pin（§4.9），pin 版本与行序未动 |
-| 3 | 一致性（中） | 同一份精确 pin 出现在 [requirements.txt](../requirements.txt#L1-L14)、[setup.py](../setup.py#L24-L39)、[constraints.txt](../deploy/docker/constraints.txt) 三处；任何一处漏改都会造成漂移。且 `install_requires` 用精确 pin，直接导致与 `tqsdk(pandas<3.1)` 不可共存 | 三处必须同步改；如需长期支持 tqsdk 同环境，应把 `install_requires` 改成兼容范围（如 `pandas>=3.0.6,<3.2`）而把精确 pin 留在 constraints/lock |
-| 4 | 提示（低） | 镜像 `python:3.14-slim-bookworm` 注释为 CPython 3.14.10，本地 `.venv` 为 3.14.6 | 无需处理：cp314 ABI 兼容，[verify_runtime.py](../deploy/docker/verify_runtime.py) 也只断言 `sys.version_info[:2] == (3, 14)`；但"本地验证通过 ≠ 镜像内版本号一致"，报告口径应写 3.14.x |
+| 2 | 已处理（文档） | [constraints.txt](../../deploy/docker/constraints.txt#L1-L9) 原先把运行期闭包与 1 项构建工具 pin（`packaging`）混排且无注释 | 2026-11-29 已补 9 行头部注释说明"runtime + packaging build pin"口径（§2.3）；加 `pycryptodome` 后现为 34 runtime + 1 build pin（§4.9），pin 版本与行序未动 |
+| 3 | 一致性（中） | 同一份精确 pin 出现在 [requirements.txt](../../requirements.txt#L1-L14)、[setup.py](../../setup.py#L24-L39)、[constraints.txt](../../deploy/docker/constraints.txt) 三处；任何一处漏改都会造成漂移。且 `install_requires` 用精确 pin，直接导致与 `tqsdk(pandas<3.1)` 不可共存 | 三处必须同步改；如需长期支持 tqsdk 同环境，应把 `install_requires` 改成兼容范围（如 `pandas>=3.0.6,<3.2`）而把精确 pin 留在 constraints/lock |
+| 4 | 提示（低） | 镜像 `python:3.14-slim-bookworm` 注释为 CPython 3.14.10，本地 `.venv` 为 3.14.6 | 无需处理：cp314 ABI 兼容，[verify_runtime.py](../../deploy/docker/verify_runtime.py) 也只断言 `sys.version_info[:2] == (3, 14)`；但"本地验证通过 ≠ 镜像内版本号一致"，报告口径应写 3.14.x |
 | 5 | 提示（低） | `h11` 无依赖、`uvicorn` 的 `h11>=0.8` 无上界 | 无需处理；仅提醒：h11 升级不会产生传递依赖连锁，改动面最小 |
 | 6 | 已处理（依赖） | `WtMonSvr` 令牌功能依赖 `Crypto` 却未声明，按 `env.example` 开启令牌会在运行期 `ModuleNotFoundError` | 已追加 `pycryptodome==4.6.0`（abi3，Linux/Windows 均有 wheel），pin 35（运行期 34）；主 `.venv` 已追加安装并刷新元数据（§4.9） |
 | 7 | 范围外（已转交） | `check_auth` 令牌分支把解密得到的 JSON 字符串当 dict 用，合法 token 亦抛 `TypeError`（§4.11） | 依赖侧无需动作；已由 monitor-auth 代理处理，本代理未改 `WtMonSvr` |
@@ -336,13 +336,13 @@ curl -s https://pypi.org/pypi/<pkg>/<ver>/json | python -c "import sys,json;d=js
 
 **仓库内证据**
 
-- 锁与声明：[requirements.txt:1-14](../requirements.txt#L1-L14) · [requirements-test.txt:1-7](../requirements-test.txt#L1-L7) · [deploy/docker/constraints.txt:10-44](../deploy/docker/constraints.txt#L10-L44) · [setup.py:24-39](../setup.py#L24-L39) · [setup.cfg:1-3](../setup.cfg#L1-L3)
-- 使用点：[WtBtSnooper.py:5](../wtpy/monitor/WtBtSnooper.py#L5)（`import pytz`）· [WtMonSvr.py:15](../wtpy/monitor/WtMonSvr.py#L15)（`import pytz`）· [WtBtSnooper.py:10](../wtpy/monitor/WtBtSnooper.py#L10) 与 [:161](../wtpy/monitor/WtBtSnooper.py#L161)（SessionMiddleware）· [WtMonSvr.py:4](../wtpy/monitor/WtMonSvr.py#L4) 与 [:334](../wtpy/monitor/WtMonSvr.py#L334)
-- 工具链：[Dockerfile:41-43](../Dockerfile#L41-L43)（pip/setuptools/wheel pin）· [verify_runtime.py:56](../deploy/docker/verify_runtime.py#L56)（`BUILD_TOOL_PINS`）
+- 锁与声明：[requirements.txt:1-14](../../requirements.txt#L1-L14) · [requirements-test.txt:1-7](../../requirements-test.txt#L1-L7) · [deploy/docker/constraints.txt:10-44](../../deploy/docker/constraints.txt#L10-L44) · [setup.py:24-39](../../setup.py#L24-L39) · [setup.cfg:1-3](../../setup.cfg#L1-L3)
+- 使用点：[WtBtSnooper.py:5](../../wtpy/monitor/WtBtSnooper.py#L5)（`import pytz`）· [WtMonSvr.py:15](../../wtpy/monitor/WtMonSvr.py#L15)（`import pytz`）· [WtBtSnooper.py:10](../../wtpy/monitor/WtBtSnooper.py#L10) 与 [:161](../../wtpy/monitor/WtBtSnooper.py#L161)（SessionMiddleware）· [WtMonSvr.py:4](../../wtpy/monitor/WtMonSvr.py#L4) 与 [:334](../../wtpy/monitor/WtMonSvr.py#L334)
+- 工具链：[Dockerfile:41-43](../../Dockerfile#L41-L43)（pip/setuptools/wheel pin）· [verify_runtime.py:56](../../deploy/docker/verify_runtime.py#L56)（`BUILD_TOOL_PINS`）
 - 相关既有文档：[docs/python-3.14-upgrade-assessment.md](python-3.14-upgrade-assessment.md)（pandas/tqsdk 轨道分析）· [docs/python-3.14-upgrade-validation.md](python-3.14-upgrade-validation.md)（tqsdk 结论已更正为"可隔离共存"）
 
 ## 8. 审计声明
 
 - 本次查询 PyPI 公共元数据、运行 `pip --dry-run`/`pip check`、读取仓库文件；**本地未创建虚拟环境**。按 lead 授权，仅向主 `.venv` 追加 `pycryptodome==4.6.0` 并以 `-e .` 刷新本项目 editable 元数据，**未升级/降级任何其他包**。远端仅在自有 `~/wt-validation/dep-audit-fix-*` 目录内创建隔离 venv 做 clean-install 复现（未触碰共享 venv 与冻结源码）。
-- 写入的仓库文件共四个，均在授权范围内：本报告；[requirements.txt](../requirements.txt#L1-L14) 与 [setup.py](../setup.py#L24-L39) 各追加一行 `pycryptodome==4.6.0`；[deploy/docker/constraints.txt](../deploy/docker/constraints.txt#L1-L44) 追加该 pin 并按新数量更新头部注释（其余 34 行 pin 的版本与行序未变，未放宽 `setup.py`）。临时脚本与 JSON 仅位于 `.venv/tmp/pypi-audit/`。
+- 写入的仓库文件共四个，均在授权范围内：本报告；[requirements.txt](../../requirements.txt#L1-L14) 与 [setup.py](../../setup.py#L24-L39) 各追加一行 `pycryptodome==4.6.0`；[deploy/docker/constraints.txt](../../deploy/docker/constraints.txt#L1-L44) 追加该 pin 并按新数量更新头部注释（其余 34 行 pin 的版本与行序未变，未放宽 `setup.py`）。临时脚本与 JSON 仅位于 `.venv/tmp/pypi-audit/`。
 - 版本数据具有时效性：本结论对应 2026-11-29 的 PyPI 索引；后续新版本或 yank 需按 §6 复跑。

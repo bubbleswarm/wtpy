@@ -1,0 +1,30 @@
+{
+  "fixture": "f10_announcement_sample",
+  "schema": "eltdx.f10.announcement.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏公告样本；URL 指向 example.invalid，不会被访问；附件只保存 SHA-256 与相对路径。",
+  "records": [
+    {
+      "security": "SSE.600000",
+      "announce_date": 20261120,
+      "title": "示例公告：关于示例事项的公告",
+      "url": "https://example.invalid/announcement/1",
+      "payload": {
+        "announce_date": "2026-11-20",
+        "title": "示例公告：关于示例事项的公告",
+        "category": "示例类别",
+        "summary": "示例摘要"
+      },
+      "attachments": [
+        {
+          "sha256": "5f2c1b9a4e6d8c0b3a7f5e2d1c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b",
+          "rel_path": "attachments/5f/5f2c1b9a4e6d8c0b3a7f5e2d1c9b8a7f6e5d4c3b2a1f0e9d8c7b6a5f4e3d2c1b.pdf",
+          "bytes": 102400,
+          "media_type": "application/pdf",
+          "source_url": "https://example.invalid/announcement/1.pdf"
+        }
+      ],
+      "source_version": "eltdx-3.3.7"
+    }
+  ]
+}

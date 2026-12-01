@@ -1,0 +1,47 @@
+{
+  "provenance": {
+    "source": "outputs/eltdx/data/probe_bars_api.json",
+    "eltdx": "3.3.7",
+    "probe": "T10 bars_api probe（真实主站，sh600000）",
+    "note": "真实 KlineBar 采样；time 为 +08:00 tz-aware datetime 字符串，卷单位为 volume_lots（手），amount 为元。expected_wt 是公共 bar_to_wt_fields 的期望输出。"
+  },
+  "facts": {
+    "max_kline_page_size": 800,
+    "start_max": 65535,
+    "has_more": null,
+    "empty_page_terminates": true,
+    "day_offset_5_n_bars": 3
+  },
+  "samples": {
+    "day": {
+      "time": "2026-11-30 15:00:00+08:00",
+      "open": 10.48,
+      "high": 10.55,
+      "low": 10.1,
+      "close": 10.23,
+      "volume_lots": 1356664.32,
+      "amount": 1392568704.0,
+      "expected_wt": {"date": 20261130, "time": 0, "vol": 135666432.0, "money": 1392568704.0}
+    },
+    "1m": {
+      "time": "2026-11-30 14:56:00+08:00",
+      "open": 10.17,
+      "high": 10.2,
+      "low": 10.17,
+      "close": 10.18,
+      "volume_lots": 10656.0,
+      "amount": 10851339.0,
+      "expected_wt": {"date": 19900101, "time": 1456, "vol": 1065600.0, "money": 10851339.0}
+    },
+    "5m": {
+      "time": "2026-11-30 14:40:00+08:00",
+      "open": 10.18,
+      "high": 10.2,
+      "low": 10.17,
+      "close": 10.17,
+      "volume_lots": 19170.0,
+      "amount": 19522920.0,
+      "expected_wt": {"date": 19900101, "time": 1440, "vol": 1917000.0, "money": 19522920.0}
+    }
+  }
+}

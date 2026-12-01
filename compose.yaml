@@ -31,7 +31,7 @@ services:
       WTPY_MONITOR_PORT: "8080"
       WTPY_MONITOR_TOKEN: ${WTPY_MONITOR_TOKEN:-}
     ports:
-      - "127.0.0.1:${WTPY_MONITOR_HOST_PORT:-8099}:8080"
+      - "${WTPY_MONITOR_HOST_PORT:-8099}:8080"
     volumes:
       - monitor-data:/var/lib/wtpy/monitor
       - monitor-deploy:/var/lib/wtpy/deploy

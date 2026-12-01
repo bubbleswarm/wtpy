@@ -1,0 +1,27 @@
+{
+  "fixture": "adj_factor_event_sample",
+  "schema": "eltdx.adj_factor_event.v1",
+  "synthetic": true,
+  "note": "人工构造的复权事件样本，字段对齐上游 AdjustmentFactor：每个除权事件一行，必须同时保存前复权/后复权的 scale 与 offset。两组用途：SSE.600000 为纯送转（hfq_offset 全为 0，WT 单一乘法后复权通道可表达）；SZSE.000001 含现金分红（offset != 0，load_adj_factors 必须拒绝，改由 load_final_his_bars 精确复权）。数值非真实行情。",
+  "responses": [
+    {
+      "security": "SSE.600000",
+      "anchor_date": "2026-11-27",
+      "start_date": "2000-07-06",
+      "items": [
+        {"date": "2000-07-06", "time": "15:00:00", "qfq_scale": 1.0, "qfq_offset": 0.0, "hfq_scale": 1.0, "hfq_offset": 0.0},
+        {"date": "2006-05-12", "time": "15:00:00", "qfq_scale": 0.6666666666666666, "qfq_offset": 0.0, "hfq_scale": 1.5, "hfq_offset": 0.0},
+        {"date": "2007-07-18", "time": "15:00:00", "qfq_scale": 0.5128205128205128, "qfq_offset": 0.0, "hfq_scale": 1.95, "hfq_offset": 0.0}
+      ]
+    },
+    {
+      "security": "SZSE.000001",
+      "anchor_date": "2026-11-27",
+      "start_date": "2026-06-20",
+      "items": [
+        {"date": "2026-06-20", "time": "15:00:00", "qfq_scale": 0.9, "qfq_offset": 0.0, "hfq_scale": 1.0, "hfq_offset": 0.0},
+        {"date": "2026-07-16", "time": "15:00:00", "qfq_scale": 1.0, "qfq_offset": -0.35, "hfq_scale": 1.0, "hfq_offset": 0.35}
+      ]
+    }
+  ]
+}

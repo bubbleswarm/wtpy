@@ -1,0 +1,24 @@
+{
+  "fixture": "f10_profile_sample",
+  "schema": "eltdx.f10.profile.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏公司资料样本，payload 为上游 F10 返回的常用字段子集；业务主键为 security。",
+  "records": [
+    {
+      "security": "SSE.600000",
+      "market": "sh",
+      "code": "600000",
+      "name": "示例股份",
+      "industry": "示例行业",
+      "listing_date": 19991110,
+      "payload": {
+        "company_name": "示例股份有限公司",
+        "industry": "示例行业",
+        "region": "示例地区",
+        "main_business": "示例主营业务",
+        "listing_date": "1999-11-10"
+      },
+      "source_version": "eltdx-3.3.7"
+    }
+  ]
+}

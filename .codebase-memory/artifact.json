@@ -1,11 +1,11 @@
 {
     "schema_version": 2,
-    "commit": "45afe76c06b5ecce18a5613521b87f302f1dc218",
-    "indexed_at": "2026-11-29T13:03:34Z",
+    "commit": "edd559160d09f40f3405e4c1818688b03a7da2f5",
+    "indexed_at": "2026-12-01T02:38:53Z",
     "project": "wtpy",
-    "nodes": 29011,
-    "edges": 48111,
-    "original_size": 74383360,
-    "compressed_size": 4889862,
+    "nodes": 30889,
+    "edges": 58008,
+    "original_size": 79757312,
+    "compressed_size": 6054806,
     "compression_level": 9
 }

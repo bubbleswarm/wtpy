@@ -37,6 +37,11 @@ libssl.so.10 / libcrypto.so.10, an ABI bookworm does not ship. They are
 reported under legacy_ustp_adapters_unavailable and are *not* exempted from
 any other check; any other native library with missing dependencies still
 fails this self-check.
+
+The eltdx block is additive. Images built from Dockerfile.eltdx must additionally
+prove the frozen eltdx version pin, the native import, every soname the extension
+declares and a clean pip closure; an image without eltdx reports nothing extra, so
+the baseline output and exit status are unchanged.
 """
 
 import ctypes
@@ -61,6 +66,11 @@ from wtpy import EngineType, WtBtEngine, WtDtEngine, WtDtServo, WtEngine
 
 PYTHON_REQUIRED = (3, 14)
 BUILD_TOOL_PINS = {"pip": "26.3", "setuptools": "84.2.1", "wheel": "0.48.0"}
+#: eltdx pin mirrored from wtpy/apps/EltdxCommon.ELTDX_VERSION_PIN (the review suite
+#: asserts both stay equal). It is duplicated instead of imported so the self-check can
+#: decide "is eltdx installed?" before any wtpy import, which keeps the baseline report
+#: and exit status identical on an image that never installs eltdx.
+ELTDX_VERSION_PIN = "3.3.7"
 PORTER_LIBRARIES = (
     "libWtPorter.so",
     "libWtDtPorter.so",
@@ -265,6 +275,85 @@ def check_dependencies():
         "wtpy_metadata_pins_verified": wtpy_count,
         "wtpy_metadata_path": metadata_path,
         "versions": dict(sorted(constraints_pins.items())),
+    }
+
+
+def _eltdx_ldd_report(library):
+    result = subprocess.run(["ldd", str(library)], capture_output=True, text=True)
+    output = (result.stdout + result.stderr).strip()
+    missing = set(re.findall(r"^\s*(\S+)\s+=>\s+not found", output, re.MULTILINE))
+    return result.returncode, output, missing
+
+
+def check_eltdx():
+    """Verify the eltdx wheel offline; return None when eltdx is not installed.
+
+    The baseline image never installs eltdx, so returning None keeps its report and
+    exit status identical to a build without this check. When the wheel is present
+    this proves the frozen version pin, the native import, every soname the extension
+    needs and a clean pip closure -- without touching the network.
+    """
+    try:
+        distribution = importlib.metadata.distribution("eltdx")
+    except importlib.metadata.PackageNotFoundError:
+        return None
+
+    version = distribution.version
+    if version != ELTDX_VERSION_PIN:
+        raise RuntimeError(
+            "eltdx %s does not match the frozen pin %s; rebuild the eltdx image "
+            "(Dockerfile.eltdx) instead of upgrading inside the container"
+            % (version, ELTDX_VERSION_PIN)
+        )
+    try:
+        module = importlib.import_module("eltdx")
+    except Exception as exc:
+        raise RuntimeError(
+            "eltdx %s is installed but does not import: %r" % (version, exc)
+        )
+
+    module_root = Path(getattr(module, "__file__", "") or "").resolve().parent
+    native_libraries = (
+        sorted(path for path in module_root.rglob("*.so") if path.is_file())
+        if module_root.is_dir()
+        else []
+    )
+    if not native_libraries:
+        raise RuntimeError(
+            "eltdx %s ships no native extension under %s; this is not the manylinux "
+            "wheel the image expects" % (version, module_root)
+        )
+    if shutil.which("ldd") is None:
+        raise RuntimeError(
+            "ldd is not available in the image; cannot verify the eltdx extension"
+        )
+
+    failures = {}
+    for library in native_libraries:
+        returncode, output, missing = _eltdx_ldd_report(library)
+        if returncode != 0 or missing or "not found" in output:
+            failures[library.name] = {"missing": sorted(missing), "ldd": output}
+    if failures:
+        raise RuntimeError(
+            "eltdx native dependency failures: "
+            + json.dumps(failures, ensure_ascii=False, indent=2)
+        )
+
+    completed = subprocess.run(
+        [sys.executable, "-m", "pip", "check"], capture_output=True, text=True
+    )
+    if completed.returncode != 0:
+        raise RuntimeError(
+            "pip check fails with eltdx installed: "
+            + (completed.stdout + completed.stderr).strip()
+        )
+
+    return {
+        "version": version,
+        "version_pin": ELTDX_VERSION_PIN,
+        "module": str(module_root),
+        "native_libraries": [path.name for path in native_libraries],
+        "pip_check": "ok",
     }
 
 
@@ -707,6 +796,7 @@ def main():
     layout = check_ctypes_layout()
     build_tools = check_build_tools()
     dependency_report = check_dependencies()
+    eltdx_report = check_eltdx()
     abi_report = check_numpy_pandas_abi()
     struct_report = check_struct_layouts()
     if struct_report.get("status") != "ok":
@@ -750,6 +840,8 @@ def main():
         "native_engines_loaded": engines,
         "static_assets": "present",
     }
+    if eltdx_report is not None:
+        report["eltdx"] = eltdx_report
     if hasattr(os, "getuid"):
         report["uid"] = os.getuid()
     print(json.dumps(report, ensure_ascii=False, indent=2))

@@ -1,0 +1,11 @@
+{
+  "fixture": "adj_factor_sample",
+  "schema": "eltdx.adj_factor.v1",
+  "synthetic": true,
+  "note": "人工构造的除权因子样本；因子列与 DSB 未复权 K 线配套，业务主键为 (security, trade_date)。",
+  "records": [
+    {"security": "SSE.600000", "trade_date": 20260315, "factor": 1.0021, "source_version": "eltdx-3.3.7"},
+    {"security": "SSE.600000", "trade_date": 20260715, "factor": 1.0, "source_version": "eltdx-3.3.7"},
+    {"security": "SZSE.000001", "trade_date": 20260620, "factor": 1.0134, "source_version": "eltdx-3.3.7"}
+  ]
+}

@@ -1,0 +1,26 @@
+# eltdx 实时行情接入示例配置（demos/datakit_eltdx）。
+#
+# 键与默认值见 docs/plans/eltdx-interface-contract.md 第十节。
+# 线上部署用 deploy/docker/config/datakit/eltdx.yaml（默认 enabled: false），
+# 这份 demo 配置默认开启，直接跑 demos/datakit_eltdx/runDT.py 即可看到 tick。
+parser_id: eltdx
+enabled: true
+# 显式启动代码必须带市场信息；裸六位（600000）会被拒绝。
+codes:
+  - SSE.600000
+  - SZSE.000001
+timeout: 3.0
+# 上游每连接上限 100 只，required_pool_size() 给出最小连接数。
+pool_size: 2
+lot_size: 100.0
+sec_type: stock
+allow_bj: false
+allow_convertible_bond: false
+reconnect_backoff_initial: 1.0
+reconnect_backoff_max: 30.0
+reconnect_max_attempts: 0
+subscribe_debounce_ms: 200
+# F10/SQLite 数据根（容器内与 compose.eltdx.yaml 的 WTPY_ELTDX_DATA_ROOT 一致）；
+# 本机跑 demo 时用 DEMO 目录，避免写系统路径。
+data_root: /var/lib/wtpy/storage/eltdx
+extras: {}

@@ -1,0 +1,22 @@
+{
+  "fixture": "f10_dividend_sample",
+  "schema": "eltdx.f10.dividend.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏分红样本；业务主键为 (security, ex_date, plan_key)，日期为 YYYYMMDD 整数。",
+  "records": [
+    {
+      "security": "SSE.600000",
+      "ex_date": 20260715,
+      "plan_key": "10派3.5",
+      "payload": {
+        "ex_date": "2026-07-15",
+        "record_date": "2026-07-14",
+        "pay_date": "2026-07-15",
+        "plan": "10派3.5元",
+        "cash_per_10": 3.5,
+        "share_ratio": 0.0
+      },
+      "source_version": "eltdx-3.3.7"
+    }
+  ]
+}

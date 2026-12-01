@@ -1,0 +1,71 @@
+# Standalone compose file for the eltdx image (T05).
+#
+# It is an ALTERNATIVE to compose.yaml, not an addition: the project name stays
+# "wtpy" so the existing named volumes (datakit-data, runtime-data, market-data) are
+# reused instead of duplicated -- this file adds no volume at all, because the
+# F10/SQLite root lives under market-data -- and no service other than datakit is
+# declared. Run exactly one of the two files at a time;
+# deploy/docker/ELTDX.md documents the switching and rollback steps.
+#
+# datakit reads /etc/wtpy/datakit/dtcfg.eltdx.yaml (stock basefiles) instead of the
+# futures-flavoured dtcfg.yaml, which makes WtDataStorage drop every stock tick
+# (T08 finding D-3).
+name: wtpy
+
+x-eltdx-common: &eltdx-common
+  image: ${WTPY_ELTDX_IMAGE:-wtpy-eltdx:0.9.9.3-py314}
+  build:
+    context: .
+    dockerfile: Dockerfile.eltdx
+    args:
+      BASE_IMAGE: ${WTPY_ELTDX_BASE_IMAGE:-wtpy:0.9.9.3-py314}
+  init: true
+  user: "10001:10001"
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: 50m
+      max-file: "5"
+
+services:
+  datakit:
+    <<: *eltdx-common
+    command: ["/opt/wtpy/src/deploy/docker/run_datakit.py"]
+    working_dir: /var/lib/wtpy/datakit
+    environment:
+      TZ: Asia/Shanghai
+      # Stock basefiles (stk_comms / stocks / stk_sessions): the futures dtcfg.yaml
+      # would make the writer drop every stock tick (T08 D-3).
+      WTPY_DATAKIT_CONFIG: /etc/wtpy/datakit/dtcfg.eltdx.yaml
+      WTPY_DATAKIT_LOG_CONFIG: /etc/wtpy/datakit/logcfgdt.yaml
+      # The document ships with enabled: false, so the first start is the baseline
+      # datakit. Enable eltdx by editing deploy/docker/config/datakit/eltdx.yaml,
+      # never by flipping a variable in this file: the switch has one home.
+      WTPY_ELTDX_CONFIG: /etc/wtpy/datakit/eltdx.yaml
+      WTPY_ELTDX_DATA_ROOT: /var/lib/wtpy/storage/eltdx
+    volumes:
+      # Sibling mounts only, same rule as compose.yaml: a mount nested inside another
+      # read-only bind mount cannot be created by runc, so config and demos/common are
+      # mounted side by side under the image-created /etc/wtpy directory.
+      - ./deploy/docker/config/datakit:/etc/wtpy/datakit:ro
+      - ./demos/common:/etc/wtpy/common:ro
+      - datakit-data:/var/lib/wtpy/datakit
+      - runtime-data:/var/lib/wtpy/run
+      - market-data:/var/lib/wtpy/storage
+      # F10/SQLite root (contract section 13) is /var/lib/wtpy/storage/eltdx, a
+      # subdirectory of this existing volume: no extra volume is mounted and the
+      # volume's 10001 ownership already covers it.
+    # datakit releases the eltdx parser inside this grace period (contract section 9:
+    # disconnect()/release() are idempotent and bounded), so 25 s covers both steps
+    # plus engine shutdown. No inbound port is published.
+    stop_grace_period: 25s
+    restart: unless-stopped
+
+volumes:
+  datakit-data:
+  runtime-data:
+  market-data:

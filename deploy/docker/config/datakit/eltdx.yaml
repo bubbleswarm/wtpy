@@ -1,0 +1,33 @@
+# eltdx 行情接入配置（T05 默认关闭）。
+#
+# 该文件随 deploy/docker/config/datakit 只读挂进 /etc/wtpy/datakit，因此基线
+# datakit 容器同样看得到它：enabled 必须保持 false，启动器才不会导入 eltdx、
+# 不会创建 TdxClient，基线镜像的行为与未安装 eltdx 时完全一致。
+#
+# 键与默认值见 docs/plans/eltdx-interface-contract.md 第十节；未知键会被
+# load_parser_config 原样收进 extras，不参与校验。启用前请先完成 T08/T09 验收。
+parser_id: eltdx
+# 默认关闭。改为 true 之前请确认：
+#   1) 镜像已安装 eltdx==3.3.7（Dockerfile.eltdx 构建的 eltdx 标签）；
+#   2) 主机能出网访问行情主站 7709；
+#   3) codes 只写带市场的代码（SSE.600000 / sh600000），裸六位会被拒绝。
+enabled: false
+# 显式启动代码；留空表示只按引擎回调订阅。
+codes: []
+timeout: 3.0
+# 上游要求每连接 100 只，required_pool_size() 给出最小连接数。
+pool_size: 2
+lot_size: 100.0
+sec_type: stock
+# 北交所与可转债属未验收范围，保持关闭。
+allow_bj: false
+allow_convertible_bond: false
+reconnect_backoff_initial: 1.0
+reconnect_backoff_max: 30.0
+# 0 表示不设重连上限。
+reconnect_max_attempts: 0
+subscribe_debounce_ms: 200
+# F10/SQLite 数据根目录；位于既有 market-data 命名卷（/var/lib/wtpy/storage）之下，
+# 不新增卷、也不新增独立 state 目录，T04 的 EltdxStorage.from_root 首次使用时建目录。
+data_root: /var/lib/wtpy/storage/eltdx
+extras: {}

@@ -1,0 +1,130 @@
+{
+  "fixture": "quote_refresh_sample",
+  "schema": "eltdx.quote_refresh.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏样本，字段名对齐 eltdx 3.3.7 docs/methods/7709-增量刷新推送队列.md 的 QuoteRefreshRecord；数值非真实行情。",
+  "records": [
+    {
+      "exchange": "sh",
+      "market_id": 1,
+      "code": "600000",
+      "full_code": "sh600000",
+      "active": 4712,
+      "update_time_raw": 93001,
+      "last_price": 11.10,
+      "last_close_price": 11.11,
+      "open_price": 11.20,
+      "high_price": 11.22,
+      "low_price": 11.07,
+      "total_hand": 929043,
+      "current_hand": 1200,
+      "amount": 1031951488.0,
+      "buy_levels": [
+        {"price": 11.10, "volume": 362, "price_delta_raw": 0},
+        {"price": 11.09, "volume": 811, "price_delta_raw": -1},
+        {"price": 11.08, "volume": 1204, "price_delta_raw": -2},
+        {"price": 11.07, "volume": 990, "price_delta_raw": -3},
+        {"price": 11.06, "volume": 1520, "price_delta_raw": -4}
+      ],
+      "sell_levels": [
+        {"price": 11.11, "volume": 7836, "price_delta_raw": 0},
+        {"price": 11.12, "volume": 2210, "price_delta_raw": 1},
+        {"price": 11.13, "volume": 1433, "price_delta_raw": 2},
+        {"price": 11.14, "volume": 867, "price_delta_raw": 3},
+        {"price": 11.15, "volume": 640, "price_delta_raw": 4}
+      ]
+    },
+    {
+      "exchange": "sz",
+      "market_id": 0,
+      "code": "000001",
+      "full_code": "sz000001",
+      "active": 4713,
+      "update_time_raw": 93001,
+      "last_price": 11.11,
+      "last_close_price": 11.11,
+      "open_price": 11.20,
+      "high_price": 11.22,
+      "low_price": 11.07,
+      "total_hand": 810447,
+      "current_hand": 72,
+      "amount": 900265344.0,
+      "buy_levels": [
+        {"price": 11.10, "volume": 209, "price_delta_raw": 0}
+      ],
+      "sell_levels": [
+        {"price": 11.11, "volume": 7836, "price_delta_raw": 0}
+      ]
+    },
+    {
+      "exchange": "sh",
+      "market_id": 1,
+      "code": "600000",
+      "full_code": "sh600000",
+      "active": 4712,
+      "update_time_raw": 93001,
+      "last_price": 11.10,
+      "last_close_price": 11.11,
+      "open_price": 11.20,
+      "high_price": 11.22,
+      "low_price": 11.07,
+      "total_hand": 929043,
+      "current_hand": 1200,
+      "amount": 1031951488.0,
+      "buy_levels": [
+        {"price": 11.10, "volume": 362, "price_delta_raw": 0},
+        {"price": 11.09, "volume": 811, "price_delta_raw": -1},
+        {"price": 11.08, "volume": 1204, "price_delta_raw": -2},
+        {"price": 11.07, "volume": 990, "price_delta_raw": -3},
+        {"price": 11.06, "volume": 1520, "price_delta_raw": -4}
+      ],
+      "sell_levels": [
+        {"price": 11.11, "volume": 7836, "price_delta_raw": 0},
+        {"price": 11.12, "volume": 2210, "price_delta_raw": 1},
+        {"price": 11.13, "volume": 1433, "price_delta_raw": 2},
+        {"price": 11.14, "volume": 867, "price_delta_raw": 3},
+        {"price": 11.15, "volume": 640, "price_delta_raw": 4}
+      ]
+    },
+    {
+      "exchange": "sh",
+      "market_id": 1,
+      "code": "600000",
+      "full_code": "sh600000",
+      "active": 4714,
+      "update_time_raw": 93001,
+      "last_price": 11.11,
+      "last_close_price": 11.11,
+      "open_price": 11.20,
+      "high_price": 11.22,
+      "low_price": 11.07,
+      "total_hand": 929143,
+      "current_hand": 100,
+      "amount": 1032062488.0,
+      "buy_levels": [
+        {"price": 11.10, "volume": 262, "price_delta_raw": 0}
+      ],
+      "sell_levels": [
+        {"price": 11.11, "volume": 7736, "price_delta_raw": 0}
+      ]
+    },
+    {
+      "exchange": "sh",
+      "market_id": 1,
+      "code": "600004",
+      "full_code": "sh600004",
+      "active": 1,
+      "update_time_raw": 93001,
+      "last_price": 0.0,
+      "last_close_price": 9.50,
+      "open_price": 0.0,
+      "high_price": 0.0,
+      "low_price": 0.0,
+      "total_hand": 0,
+      "current_hand": 0,
+      "amount": 0.0,
+      "buy_levels": [],
+      "sell_levels": []
+    }
+  ]
+}

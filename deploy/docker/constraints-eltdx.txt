@@ -1,0 +1,39 @@
+# eltdx runtime lock (T05) -- Linux x86-64, CPython 3.14, wheel-only.
+#
+# This file is NOT a replacement for deploy/docker/constraints.txt: the baseline
+# runtime lock stays untouched so the base image (wtpy:0.9.9.3-py314) keeps
+# exactly the dependency set it shipped with. Adding eltdx to constraints.txt
+# would make verify_runtime.py demand an eltdx install in the baseline image as
+# well, which is precisely what "eltdx 默认关闭" forbids.
+#
+# It is consumed two ways, both exact:
+#   * build time:  Dockerfile.eltdx copies this file to /tmp/eltdx-requirements.txt
+#                  and runs
+#                      python -m pip install --no-cache-dir --only-binary=:all: \
+#                          --require-hashes -r /tmp/eltdx-requirements.txt
+#   * runtime:     deploy/docker/verify_runtime.py check_eltdx() proves the frozen
+#                  version, the native import, every extension soname (ldd) and a
+#                  clean pip check. The digest itself is enforced by pip at build
+#                  time: it cannot be re-verified from installed files.
+#
+# Hash mode is what pins the artefact, not just the version: --require-hashes
+# makes pip reject any wheel whose SHA-256 differs from the ledger below, so a
+# re-uploaded or substituted release cannot enter the image. eltdx 3.3.7 declares
+# no runtime dependencies (only dev/http/mcp extras), so no extra hash row is
+# needed and `pip check` stays clean; --only-binary=:all: keeps the install
+# wheel-only (no Rust toolchain in the image) and the extras are never enabled.
+#
+# Digest provenance (PyPI JSON API, https://pypi.org/pypi/eltdx/3.3.7/json):
+#   linux x86-64  eltdx-3.3.7-cp310-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+#                 0f3f2f5e33833c4ba6313cacd4a962d968ab28a88d76ea6ab7a1bee04bbb08c0  (2715726 B, pinned below)
+#   linux arm64   eltdx-3.3.7-cp310-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl
+#                 733f203fd165ab32a9e465c38c243b8afc574d1ec341f3af1ce86cb6a79d471d  (2693628 B, not pinned: unsupported target)
+#   windows x64   eltdx-3.3.7-cp310-abi3-win_amd64.whl
+#                 63f8c6e508c019e57e74c4e8b8c58d8e9f5eda292744e72f344c22515200820c  (2531329 B, desktop only)
+#   sdist         eltdx-3.3.7.tar.gz
+#                 7295131036a1cc14aac5ced4e8f2278b419ca326cd013424768af18319ecdcf2  (1560122 B, never used: would need Rust 1.89)
+#
+# Upgrading eltdx is a reviewed change: bump this row, the digest, EltdxCommon
+# ELTDX_VERSION_PIN/ELTDX_COMMIT_PIN and the interface contract in one commit.
+eltdx==3.3.7 \
+    --hash=sha256:0f3f2f5e33833c4ba6313cacd4a962d968ab28a88d76ea6ab7a1bee04bbb08c0

@@ -1,0 +1,24 @@
+{
+  "fixture": "f10_financial_sample",
+  "schema": "eltdx.f10.financial.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏财务样本；业务主键为 (security, report_date, report_type)。金额单位以上游为准，不做静默换算。",
+  "records": [
+    {
+      "security": "SSE.600000",
+      "report_date": 20260930,
+      "report_type": "Q3",
+      "payload": {
+        "report_date": "2026-09-30",
+        "report_type": "Q3",
+        "total_assets": 9000000000.0,
+        "net_assets": 6100000000.0,
+        "revenue": 1200000000.0,
+        "net_profit": 380000000.0,
+        "eps": 1.27,
+        "roe": 6.23
+      },
+      "source_version": "eltdx-3.3.7"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "fixture": "f10_theme_sample",
+  "schema": "eltdx.f10.theme.v1",
+  "synthetic": true,
+  "note": "人工构造的脱敏题材样本；业务主键为 (security, theme_code)。",
+  "records": [
+    {
+      "security": "SSE.600000",
+      "theme_code": "BK0001",
+      "theme_name": "示例题材",
+      "payload": {
+        "theme_code": "BK0001",
+        "theme_name": "示例题材",
+        "in_date": "2026-10-08",
+        "reason": "示例入选理由"
+      },
+      "source_version": "eltdx-3.3.7"
+    }
+  ]
+}
